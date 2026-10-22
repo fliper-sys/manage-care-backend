@@ -1,13 +1,26 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { CreateAuthDto } from '../dto/create-auth.dto';
 import { UpdateAuthDto } from '../dto/update-auth.dto';
+import { PrismaService } from '@app/common';
+import { JwtService } from '@nestjs/jwt';
+
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+
+  constructor(
+    private readonly prismaService: PrismaService,
+    private readonly jwtService: JwtService,
+  ){}
+
   create(createAuthDto: CreateAuthDto) {
     return 'This action adds a new auth';
   }
 
+  register(createAuthDto: CreateAuthDto){
+
+  }
   login(loginAuthDto: any) {
     return 'This action logs in a user';
   }

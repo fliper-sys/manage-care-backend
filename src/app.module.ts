@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { ConfigModule } from '@nestjs/config';
 import { AuthModule } from './auth/auth.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { StoresModule } from './stores/stores.module';
@@ -28,8 +27,35 @@ import { AdministrativeModule } from './administrative/administrative.module';
 import { AttendanceModule } from './attendance/attendance.module';
 
 @Module({
-  imports: [AuthModule, InventoryModule, StoresModule, SalesModule, ReturnsModule, InventoryAlertsModule, ReordersModule, CustomersModule, WorkersModule, AdminModule, ExpensesModule, ApartmentsModule, PharmacyModule, DrinkModule, RestaurantModule, HotelModule, ProcurementModule, PumpsModule, SubscriptionsModule, PaymentsModule, DistributorsModule, InvoicesModule, UploadModule, AdministrativeModule, AttendanceModule],
-  controllers: [AppController],
-  providers: [AppService],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    AuthModule,
+    InventoryModule,
+    StoresModule,
+    SalesModule,
+    ReturnsModule,
+    InventoryAlertsModule,
+    ReordersModule,
+    CustomersModule,
+    WorkersModule,
+    AdminModule,
+    ExpensesModule,
+    ApartmentsModule,
+    PharmacyModule,
+    DrinkModule,
+    RestaurantModule,
+    HotelModule,
+    ProcurementModule,
+    PumpsModule,
+    SubscriptionsModule,
+    PaymentsModule,
+    DistributorsModule,
+    InvoicesModule,
+    UploadModule,
+    AdministrativeModule,
+    AttendanceModule,
+  ],
+  controllers: [],
+  providers: [],
 })
 export class AppModule {}
