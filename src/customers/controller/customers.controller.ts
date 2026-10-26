@@ -22,10 +22,10 @@ import { ListCustomersDto } from '../dto/create-customer.dto';
 import { RecordPurchaseDto } from '../dto/create-customer.dto';
 
 // Replace this import with your existing NestJS membership guard.
-//import { BusinessMembershipGuard } from '../auth/guards/business-membership.guard';
+import { BusinessMembershipGuard } from '../auth/guards/business-membership.guard';
 
 @Controller('api/customers')
-// @UseGuards(BusinessMembershipGuard)
+@UseGuards(BusinessMembershipGuard)
 export class CustomersController {
   constructor(private readonly customersService: CustomersService) {}
 
