@@ -2,11 +2,12 @@
 import {
   BadRequestException,
   ConflictException,
+  HttpException,
+  HttpStatus,
   Inject,
   Injectable,
   NotFoundException,
   Optional,
-  TooManyRequestsException,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@app/common';
@@ -88,11 +89,13 @@ export class DrinksService {
 
       if (quota && quota.limit !== null &&
           quota.usage >= quota.limit) {
-        throw new TooManyRequestsException({
-          error: 'Hospitality quota limit reached',
-          resource: 'bar_tables',
-          quota,
-        });
+        throw new HttpException(
+            {
+              error: 'Hospitality quota exceeded',
+              // Keep any other response fields from your existing code here.
+            },
+            HttpStatus.TOO_MANY_REQUESTS,
+         );
       }
     }
 

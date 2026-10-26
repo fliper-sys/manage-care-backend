@@ -17,7 +17,7 @@ import { DistributorsService } from '../service/distributors.service';
 import { CreateDistributorDto } from '../dto/create-distributor.dto';
 import { ListDistributorSalesDto } from '../dto/create-distributor.dto';
 import { CreateDistributorSaleDto } from '../dto/create-distributor.dto';
-import { BusinessMembershipGuard } from '../auth/guards/business-membership.guard';
+import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 
 interface AuthenticatedRequest {
   user?: {

@@ -1,34 +1,113 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { DrinkService } from './drink.service';
-import { CreateDrinkDto } from '../dto/create-drink.dto';
-import { UpdateDrinkDto } from '../dto/update-drink.dto';
 
-@Controller('drink')
-export class DrinkController {
-  constructor(private readonly drinkService: DrinkService) {}
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Post,
+  Put,
+  UseGuards,
+} from '@nestjs/common';
 
-  @Post()
-  create(@Body() createDrinkDto: CreateDrinkDto) {
-    return this.drinkService.create(createDrinkDto);
+import { DrinksService } from '../service/drink.service';
+import { CreateBarTableDto } from '../dto/create-drink.dto';
+import { SaveDrinkOrderDto } from '../dto/create-drink.dto';
+import { UpdateDrinkOrderDto } from '../dto/create-drink.dto';
+import { SaveBarInvoiceDto } from '../dto/create-drink.dto';
+
+import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
+import { BusinessPermissionGuard } from '../../auth/guards/business-permission.guard';
+import { RequireBusinessPermission } from '../../auth/decorators/require-business-permission.decorator';
+
+@Controller('api/drinks')
+@UseGuards(BusinessMembershipGuard)
+export class DrinksController {
+  constructor(
+    private readonly drinksService: DrinksService,
+  ) {}
+
+  // ---------- Bar tables ----------
+
+  @Get(':businessId/bar-tables')
+  findBarTables(
+    @Param('businessId') businessId: string,
+  ) {
+    return this.drinksService.findBarTables(businessId);
   }
 
-  @Get()
-  findAll() {
-    return this.drinkService.findAll();
+  @Post(':businessId/bar-tables')
+  @UseGuards(BusinessPermissionGuard)
+  @RequireBusinessPermission('table_management')
+  createBarTable(
+    @Param('businessId') businessId: string,
+    @Body() dto: CreateBarTableDto,
+  ) {
+    return this.drinksService.createBarTable(businessId, dto);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.drinkService.findOne(+id);
+  @Delete(':businessId/bar-tables/:label')
+  @HttpCode(HttpStatus.OK)
+  @UseGuards(BusinessPermissionGuard)
+  @RequireBusinessPermission('table_management')
+  deleteBarTable(
+    @Param('businessId') businessId: string,
+    @Param('label') label: string,
+  ) {
+    return this.drinksService.deleteBarTable(
+      businessId,
+      label,
+    );
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateDrinkDto: UpdateDrinkDto) {
-    return this.drinkService.update(+id, updateDrinkDto);
+  // ---------- Draft orders ----------
+
+  @Get(':businessId/orders')
+  findOrders(
+    @Param('businessId') businessId: string,
+  ) {
+    return this.drinksService.findOrders(businessId);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.drinkService.remove(+id);
+  @Post(':businessId/orders')
+  @HttpCode(HttpStatus.CREATED)
+  saveOrder(
+    @Param('businessId') businessId: string,
+    @Body() dto: SaveDrinkOrderDto,
+  ) {
+    return this.drinksService.saveOrder(businessId, dto);
+  }
+
+  @Put(':businessId/orders/:id')
+  updateOrder(
+    @Param('businessId') businessId: string,
+    @Param('id') id: string,
+    @Body() dto: UpdateDrinkOrderDto,
+  ) {
+    return this.drinksService.updateOrder(
+      businessId,
+      id,
+      dto,
+    );
+  }
+
+  // ---------- Invoices ----------
+
+  @Get(':businessId/invoices')
+  findInvoices(
+    @Param('businessId') businessId: string,
+  ) {
+    return this.drinksService.findInvoices(businessId);
+  }
+
+  @Post(':businessId/invoices')
+  @HttpCode(HttpStatus.CREATED)
+  saveInvoice(
+    @Param('businessId') businessId: string,
+    @Body() dto: SaveBarInvoiceDto,
+  ) {
+    return this.drinksService.saveInvoice(businessId, dto);
   }
 }
