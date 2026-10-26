@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
 import { DrinkService } from './drink.service';
-import { CreateDrinkDto } from './dto/create-drink.dto';
-import { UpdateDrinkDto } from './dto/update-drink.dto';
+import { CreateDrinkDto } from '../dto/create-drink.dto';
+import { UpdateDrinkDto } from '../dto/update-drink.dto';
 
 @Controller('drink')
 export class DrinkController {
