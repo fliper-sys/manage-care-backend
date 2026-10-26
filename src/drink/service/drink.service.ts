@@ -32,7 +32,7 @@ interface HospitalityQuotaService {
 }
 
 @Injectable()
-export class DrinksService {
+export class DrinkService {
   constructor(
     private readonly prisma: PrismaService,
     @Optional()

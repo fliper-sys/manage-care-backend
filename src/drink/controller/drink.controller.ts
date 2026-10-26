@@ -12,7 +12,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import { DrinksService } from '../service/drink.service';
+import { DrinkService } from '../service/drink.service';
 import { CreateBarTableDto } from '../dto/create-drink.dto';
 import { SaveDrinkOrderDto } from '../dto/create-drink.dto';
 import { UpdateDrinkOrderDto } from '../dto/create-drink.dto';
@@ -24,9 +24,9 @@ import { RequireBusinessPermission } from '../../auth/decorators/require-busines
 
 @Controller('api/drinks')
 @UseGuards(BusinessMembershipGuard)
-export class DrinksController {
+export class DrinkController {
   constructor(
-    private readonly drinksService: DrinksService,
+    private readonly drinksService: DrinkService,
   ) {}
 
   // ---------- Bar tables ----------
