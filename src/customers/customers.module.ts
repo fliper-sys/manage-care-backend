@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
-import { CustomersService } from './customers.service';
-import { CustomersController } from './customers.controller';
+import { CustomersService } from './service/customers.service';
+import { CustomersController } from './controller/customers.controller';
 
 @Module({
   controllers: [CustomersController],
