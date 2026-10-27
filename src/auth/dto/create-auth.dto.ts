@@ -1,36 +1,35 @@
-import { IsString, IsNotEmpty, IsDateString, IsEmail } from 'class-validator';
-
+import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
 export class CreateAuthDto {
-    @IsEmail()
-    @IsNotEmpty()
-    email!: string;
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
 
-    @IsString()
-    @IsNotEmpty()
-    role?: string;
+  @IsOptional()
+  @IsString()
+  role?: string;
 
-    @IsString()
-    @IsNotEmpty()
-    password!: string;
+  @IsString()
+  @IsNotEmpty()
+  password!: string;
 }
 
 export class LoginAuthDto {
-    @IsEmail()
-    @IsNotEmpty()
-    email!: string;
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
 
-    @IsString()
-    @IsNotEmpty()
-    password!: string;
+  @IsString()
+  @IsNotEmpty()
+  password!: string;
 }
 
-export class SignUpDto{
-    @IsEmail()
-    @IsNotEmpty()
-    email!: string;
+export class SignUpDto {
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
 
-    @IsString()
-    @IsNotEmpty()
-    password!: string;
+  @IsString()
+  @IsNotEmpty()
+  password!: string;
 }

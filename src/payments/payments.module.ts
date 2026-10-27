@@ -1,9 +1,14 @@
+
 import { Module } from '@nestjs/common';
-import { PaymentsService } from './payments.service';
-import { PaymentsController } from './payments.controller';
+
+import { PaymentController } from './controller/payments.controller';
+import { PaymentService } from './service/payments.service';
+import { PrismaModule } from '@app/common';
 
 @Module({
-  controllers: [PaymentsController],
-  providers: [PaymentsService],
+  imports: [PrismaModule],
+  controllers: [PaymentController],
+  providers: [PaymentService],
+  exports: [PaymentService],
 })
-export class PaymentsModule {}
+export class PaymentModule {}
