@@ -22,7 +22,7 @@ import { BusinessMembershipGuard } from '../../auth/guards/business-membership.g
 import { BusinessPermissionGuard } from '../../auth/guards/business-permission.guard';
 import { RequireBusinessPermission } from '../../auth/decorators/require-business-permission.decorator';
 
-@Controller('api/drinks')
+@Controller('drinks')
 @UseGuards(BusinessMembershipGuard)
 export class DrinkController {
   constructor(

@@ -12,7 +12,7 @@ import {
 import { HotelService } from '../service/hotel.service';
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 
-@Controller('api/hotel')
+@Controller('hotel')
 @UseGuards(BusinessMembershipGuard)
 export class HotelController {
   constructor(

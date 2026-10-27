@@ -25,7 +25,7 @@ interface AuthenticatedRequest {
   };
 }
 
-@Controller('api/distributors')
+@Controller('distributors')
 @UseGuards(BusinessMembershipGuard)
 export class DistributorsController {
   constructor(

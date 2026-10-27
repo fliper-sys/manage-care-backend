@@ -19,7 +19,7 @@ import { QueryExpensesDto } from '../dto/create-expense.dto';
 // guard used in your ManageCare backend.
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 
-@Controller('api/expenses')
+@Controller('expenses')
 @UseGuards(BusinessMembershipGuard)
 export class ExpensesController {
   constructor(
