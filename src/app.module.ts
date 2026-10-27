@@ -19,7 +19,7 @@ import { HotelModule } from './hotel/hotel.module';
 import { ProcurementModule } from './procurement/procurement.module';
 import { PumpsModule } from './pumps/pumps.module';
 import { SubscriptionsModule } from './subscriptions/subscriptions.module';
-import { PaymentsModule } from './payments/payments.module';
+import { PaymentModule } from './payments/payments.module';
 import { DistributorsModule } from './distributors/distributors.module';
 import { InvoicesModule } from './invoices/invoices.module';
 import { UploadModule } from './upload/upload.module';
@@ -49,7 +49,7 @@ import { HospitalityQuotaModule } from './hospitality-quota/hospitality-quota.mo
     ProcurementModule,
     PumpsModule,
     SubscriptionsModule,
-    PaymentsModule,
+    PaymentModule,
     DistributorsModule,
     InvoicesModule,
     UploadModule,
