@@ -2,12 +2,12 @@ import { Module } from '@nestjs/common';
 import { HotelService } from './service/hotel.service';
 import { HotelController } from './controller/hotel.controller';
 import { PrismaModule } from '@app/common/database-module/PrismaModule/prisma.module';
-import { HospitalityQuotaService } from 'src/hospitality-quota/service/hospitality-quota.service';
+import { HospitalityQuotaModule } from 'src/hospitality-quota/hospitality-quota.module';
 
 @Module({
     imports: [
       PrismaModule,
-      HospitalityQuotaService,
+      HospitalityQuotaModule,
     ],
   controllers: [HotelController],
   providers: [HotelService],

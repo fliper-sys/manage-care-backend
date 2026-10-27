@@ -25,7 +25,6 @@ import { InvoicesModule } from './invoices/invoices.module';
 import { UploadModule } from './upload/upload.module';
 import { AdministrativeModule } from './administrative/administrative.module';
 import { AttendanceModule } from './attendance/attendance.module';
-import { HospitalityModule } from './hospitality/hospitality.module';
 import { HospitalityQuotaModule } from './hospitality-quota/hospitality-quota.module';
 
 @Module({
@@ -56,7 +55,6 @@ import { HospitalityQuotaModule } from './hospitality-quota/hospitality-quota.mo
     UploadModule,
     AdministrativeModule,
     AttendanceModule,
-    HospitalityModule,
     HospitalityQuotaModule,
   ],
   controllers: [],
