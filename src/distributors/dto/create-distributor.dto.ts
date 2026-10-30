@@ -52,7 +52,7 @@ export class CreateDistributorSaleDto {
   distributorId?: string;
 
   @IsString()
-  productId?: string;
+  productId!: string;
 
   @Type(() => Number)
   @IsNumber({ allowNaN: false, allowInfinity: false })
