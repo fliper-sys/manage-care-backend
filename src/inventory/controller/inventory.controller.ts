@@ -1,34 +1,163 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Query,
+} from '@nestjs/common';
+
 import { InventoryService } from '../service/inventory.service';
-import { CreateInventoryDto } from '../dto/create-inventory.dto';
-import { UpdateInventoryDto } from '../dto/update-inventory.dto';
 
 @Controller('inventory')
 export class InventoryController {
-  constructor(private readonly inventoryService: InventoryService) {}
+  constructor(
+    private readonly inventoryService: InventoryService,
+  ) {}
 
-  @Post()
-  create(@Body() createInventoryDto: CreateInventoryDto) {
-    return this.inventoryService.create(createInventoryDto);
+  // GET /api/inventory/:businessId
+  @Get(':businessId')
+  findAll(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+  ) {
+    return this.inventoryService.findAll(businessId, query);
   }
 
-  @Get()
-  findAll() {
-    return this.inventoryService.findAll();
+  // GET /api/inventory/:businessId/fuel-stock-history
+  @Get(':businessId/fuel-stock-history')
+  getFuelStockHistory(
+    @Param('businessId') businessId: string,
+    @Query('limit') limit?: number,
+  ) {
+    return this.inventoryService.getFuelStockHistory(
+      businessId,
+      limit,
+    );
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.inventoryService.findOne(+id);
+  // GET /api/inventory/:businessId/bakery-resupplies
+  @Get(':businessId/bakery-resupplies')
+  getBakeryResupplies(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+  ) {
+    return this.inventoryService.getBakeryResupplies(
+      businessId,
+      query,
+    );
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateInventoryDto: UpdateInventoryDto) {
-    return this.inventoryService.update(+id, updateInventoryDto);
+  // PATCH /api/inventory/:businessId/assign-store
+  @Patch(':businessId/assign-store')
+  assignStore(
+    @Param('businessId') businessId: string,
+    @Body() body: any,
+  ) {
+    return this.inventoryService.assignStore(
+      businessId,
+      body.store_id,
+    );
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.inventoryService.remove(+id);
+  // GET /api/inventory/:businessId/:id/history
+  @Get(':businessId/:id/history')
+  getHistory(
+    @Param('businessId') businessId: string,
+    @Param('id') id: string,
+    @Query() query: any,
+  ) {
+    return this.inventoryService.getHistory(
+      businessId,
+      id,
+      query,
+    );
+  }
+
+  // POST /api/inventory/:businessId/:id/history
+  @Post(':businessId/:id/history')
+  addHistory(
+    @Param('businessId') businessId: string,
+    @Param('id') id: string,
+    @Body() body: any,
+  ) {
+    return this.inventoryService.addHistory(
+      businessId,
+      id,
+      body,
+    );
+  }
+
+  // POST /api/inventory/:businessId/:id/resupply
+  @Post(':businessId/:id/resupply')
+  resupply(
+    @Param('businessId') businessId: string,
+    @Param('id') id: string,
+    @Body() body: any,
+  ) {
+    return this.inventoryService.resupply(
+      businessId,
+      id,
+      body,
+    );
+  }
+
+  // PATCH /api/inventory/:businessId/:id/quantity
+  @Patch(':businessId/:id/quantity')
+  updateQuantity(
+    @Param('businessId') businessId: string,
+    @Param('id') id: string,
+    @Body() body: any,
+  ) {
+    return this.inventoryService.updateQuantity(
+      businessId,
+      id,
+      body,
+    );
+  }
+
+  // GET /api/inventory/:businessId/:id
+  @Get(':businessId/:id')
+  findOne(
+    @Param('businessId') businessId: string,
+    @Param('id') id: string,
+  ) {
+    return this.inventoryService.findOne(businessId, id);
+  }
+
+  // POST /api/inventory/:businessId
+  @Post(':businessId')
+  create(
+    @Param('businessId') businessId: string,
+    @Body() body: any,
+  ) {
+    return this.inventoryService.create(businessId, body);
+  }
+
+  // PUT /api/inventory/:businessId/:id
+  @Put(':businessId/:id')
+  update(
+    @Param('businessId') businessId: string,
+    @Param('id') id: string,
+    @Body() body: any,
+  ) {
+    return this.inventoryService.update(
+      businessId,
+      id,
+      body,
+    );
+  }
+
+  // DELETE /api/inventory/:businessId/:id
+  @Delete(':businessId/:id')
+  remove(
+    @Param('businessId') businessId: string,
+    @Param('id') id: string,
+  ) {
+    return this.inventoryService.remove(businessId, id);
   }
 }
