@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CreateInventoryAlertDto } from './dto/create-inventory-alert.dto';
-import { UpdateInventoryAlertDto } from './dto/update-inventory-alert.dto';
+import { CreateInventoryAlertDto } from '../dto/create-inventory-alert.dto';
+import { UpdateInventoryAlertDto } from '../dto/update-inventory-alert.dto';
 
 @Injectable()
 export class InventoryAlertsService {

@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { InventoryAlertsService } from './inventory-alerts.service';
-import { CreateInventoryAlertDto } from './dto/create-inventory-alert.dto';
-import { UpdateInventoryAlertDto } from './dto/update-inventory-alert.dto';
+import { InventoryAlertsService } from '../service/inventory-alerts.service';
+import { CreateInventoryAlertDto } from '../dto/create-inventory-alert.dto';
+import { UpdateInventoryAlertDto } from '../dto/update-inventory-alert.dto';
 
 @Controller('inventory-alerts')
 export class InventoryAlertsController {

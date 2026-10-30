@@ -59,12 +59,6 @@ export class DrinkService {
   ) {
     const label = dto.label.trim();
 
-    if (!label) {
-      throw new BadRequestException({
-        error: 'label is required',
-      });
-    }
-
     // Enforce quota only when this label does not already exist.
     // The upsert below preserves the original idempotent behavior.
     const existing = await this.prisma.$queryRaw<DbRow[]>`
@@ -92,7 +86,6 @@ export class DrinkService {
         throw new HttpException(
             {
               error: 'Hospitality quota exceeded',
-              // Keep any other response fields from your existing code here.
             },
             HttpStatus.TOO_MANY_REQUESTS,
          );
