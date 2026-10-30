@@ -1,34 +1,58 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
+
+import {
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
+import { Request } from 'express';
+
 import { InventoryAlertsService } from '../service/inventory-alerts.service';
-import { CreateInventoryAlertDto } from '../dto/create-inventory-alert.dto';
-import { UpdateInventoryAlertDto } from '../dto/update-inventory-alert.dto';
+import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
+
+interface AuthenticatedRequest extends Request {
+  user: {
+    id: string;
+  };
+}
 
 @Controller('inventory-alerts')
+@UseGuards(BusinessMembershipGuard)
 export class InventoryAlertsController {
-  constructor(private readonly inventoryAlertsService: InventoryAlertsService) {}
+  constructor(
+    private readonly inventoryAlertsService: InventoryAlertsService,
+  ) {}
 
-  @Post()
-  create(@Body() createInventoryAlertDto: CreateInventoryAlertDto) {
-    return this.inventoryAlertsService.create(createInventoryAlertDto);
+  /**
+   * GET /inventory-alerts/:businessId
+   * List current low-stock alerts.
+   */
+  @Get(':businessId')
+  async findByBusiness(
+    @Param('businessId', ParseUUIDPipe) businessId: string,
+  ) {
+    return this.inventoryAlertsService.findByBusiness(
+      businessId,
+    );
   }
 
-  @Get()
-  findAll() {
-    return this.inventoryAlertsService.findAll();
-  }
-
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.inventoryAlertsService.findOne(+id);
-  }
-
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateInventoryAlertDto: UpdateInventoryAlertDto) {
-    return this.inventoryAlertsService.update(+id, updateInventoryAlertDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.inventoryAlertsService.remove(+id);
+  /**
+   * POST /inventory-alerts/:businessId/:productId/acknowledge
+   * Acknowledge a product's current inventory alert.
+   */
+  @Post(':businessId/:productId/acknowledge')
+  async acknowledge(
+    @Param('businessId', ParseUUIDPipe) businessId: string,
+    @Param('productId', ParseUUIDPipe) productId: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.inventoryAlertsService.acknowledge(
+      businessId,
+      productId,
+      req.user.id,
+    );
   }
 }
