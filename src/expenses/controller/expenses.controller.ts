@@ -15,12 +15,11 @@ import { ExpensesService } from '../service/expenses.service';
 import { CreateExpenseDto } from '../dto/create-expense.dto';
 import { QueryExpensesDto } from '../dto/create-expense.dto';
 
-// Replace this import with the actual business membership
-// guard used in your ManageCare backend.
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 
 @Controller('expenses')
-@UseGuards(BusinessMembershipGuard)
+@UseGuards(JwtAuthGuard, BusinessMembershipGuard)
 export class ExpensesController {
   constructor(
     private readonly expensesService: ExpensesService,

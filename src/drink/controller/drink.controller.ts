@@ -20,10 +20,11 @@ import { SaveBarInvoiceDto } from '../dto/create-drink.dto';
 
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 import { BusinessPermissionGuard } from '../../auth/guards/business-permission.guard';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RequireBusinessPermission } from '../../auth/decorators/require-business-permission.decorator';
 
 @Controller('drinks')
-@UseGuards(BusinessMembershipGuard)
+@UseGuards(JwtAuthGuard, BusinessMembershipGuard)
 export class DrinkController {
   constructor(
     private readonly drinksService: DrinkService,

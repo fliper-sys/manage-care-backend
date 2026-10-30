@@ -22,9 +22,10 @@ import { ListCustomersDto } from '../dto/create-customer.dto';
 import { RecordPurchaseDto } from '../dto/create-customer.dto';
 
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 
 @Controller('customers')
-@UseGuards(BusinessMembershipGuard)
+@UseGuards(JwtAuthGuard, BusinessMembershipGuard)
 export class CustomersController {
   constructor(private readonly customersService: CustomersService) {}
 

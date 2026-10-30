@@ -11,9 +11,10 @@ import {
 
 import { HotelService } from '../service/hotel.service';
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 
 @Controller('hotel')
-@UseGuards(BusinessMembershipGuard)
+@UseGuards(JwtAuthGuard, BusinessMembershipGuard)
 export class HotelController {
   constructor(
     private readonly hotelService: HotelService,

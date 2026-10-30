@@ -24,7 +24,17 @@ import { BusinessMembershipGuard } from './guards/business-membership.guard';
     }),
   ],
   controllers: [AuthController],
-  providers: [AuthService, JwtAuthGuard, BusinessMembershipGuard, BusinessPermissionGuard],
-  exports: [JwtAuthGuard],
+  providers: [
+    AuthService,
+    JwtAuthGuard,
+    BusinessMembershipGuard,
+    BusinessPermissionGuard,
+  ],
+  exports: [
+    JwtModule,
+    JwtAuthGuard,
+    BusinessMembershipGuard,
+    BusinessPermissionGuard,
+  ],
 })
 export class AuthModule {}
