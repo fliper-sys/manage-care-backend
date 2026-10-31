@@ -1,7 +1,7 @@
 import { Controller, Get, Post, Body, Patch, Param, Delete } from '@nestjs/common';
-import { PumpsService } from './pumps.service';
-import { CreatePumpDto } from './dto/create-pump.dto';
-import { UpdatePumpDto } from './dto/update-pump.dto';
+import { PumpsService } from '../service/pumps.service';
+import { CreatePumpDto } from '../dto/create-pump.dto';
+import { UpdatePumpDto } from '../dto/update-pump.dto';
 
 @Controller('pumps')
 export class PumpsController {
