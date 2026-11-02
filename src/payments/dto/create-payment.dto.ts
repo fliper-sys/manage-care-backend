@@ -102,5 +102,5 @@ export class CreatePaymentTransactionDto {
 
 export class VerifyKoraPaymentDto {
   @IsString()
-  reference: string;
+  reference!: string;
 }
