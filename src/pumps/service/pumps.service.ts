@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { CreatePumpDto } from './dto/create-pump.dto';
-import { UpdatePumpDto } from './dto/update-pump.dto';
+import { CreatePumpDto } from '../dto/create-pump.dto';
+import { UpdatePumpDto } from '../dto/update-pump.dto';
 
 @Injectable()
 export class PumpsService {

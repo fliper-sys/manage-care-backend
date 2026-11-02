@@ -1,9 +1,23 @@
+
 import { Module } from '@nestjs/common';
-import { ReturnsService } from './returns.service';
-import { ReturnsController } from './returns.controller';
+
+import { ReturnsController } from './controller/returns.controller';
+import { ReturnsService } from './service/returns.service';
+
+import { PrismaModule } from '@app/common';
 
 @Module({
-  controllers: [ReturnsController],
-  providers: [ReturnsService],
+  imports: [
+    PrismaModule,
+  ],
+  controllers: [
+    ReturnsController,
+  ],
+  providers: [
+    ReturnsService,
+  ],
+  exports: [
+    ReturnsService,
+  ],
 })
 export class ReturnsModule {}
