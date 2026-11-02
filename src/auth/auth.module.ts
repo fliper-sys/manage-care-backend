@@ -7,6 +7,7 @@ import { AuthController } from './controller/auth.controller';
 import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { BusinessPermissionGuard } from './guards/business-permission.guard';
 import { BusinessMembershipGuard } from './guards/business-membership.guard';
+import { BusinessOwnerGuard } from './guards/business-owner.guard';
 
 @Module({
   imports: [
@@ -35,6 +36,7 @@ import { BusinessMembershipGuard } from './guards/business-membership.guard';
     JwtAuthGuard,
     BusinessMembershipGuard,
     BusinessPermissionGuard,
+    BusinessOwnerGuard
   ],
 })
 export class AuthModule {}
