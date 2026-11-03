@@ -16,4 +16,4 @@ import { AuthModule } from '../auth/auth.module';
   providers: [ApartmentsService],
   exports: [ApartmentsService],
 })
-export class ApartmentModule {}
+export class ApartmentsModule {}
