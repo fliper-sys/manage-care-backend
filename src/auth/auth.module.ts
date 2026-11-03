@@ -8,6 +8,8 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { BusinessPermissionGuard } from './guards/business-permission.guard';
 import { BusinessMembershipGuard } from './guards/business-membership.guard';
 import { BusinessOwnerGuard } from './guards/business-owner.guard';
+import { PumpReviewManagerGuard } from './guards/pump-review-manager.guard';
+import { CashTotalsAdminGuard } from './guards/cash-totals-admin.guard';
 
 @Module({
   imports: [
@@ -31,6 +33,8 @@ import { BusinessOwnerGuard } from './guards/business-owner.guard';
     BusinessMembershipGuard,
     BusinessPermissionGuard,
     BusinessOwnerGuard,
+    PumpReviewManagerGuard,
+    CashTotalsAdminGuard
   ],
   exports: [
     JwtModule,
