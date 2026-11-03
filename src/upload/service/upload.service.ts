@@ -10,10 +10,6 @@ import {
 import { randomBytes } from 'crypto';
 import { extname } from 'path';
 import { Client as MinioClient } from 'minio';
-import {
-  MINIO_CLIENT,
-  MINIO_PUBLIC_CLIENT,
-} from './upload.constants';
 
 @Injectable()
 export class UploadService {
@@ -27,11 +23,11 @@ export class UploadService {
 
   constructor(
     @Optional()
-    @Inject(MINIO_CLIENT)
+    @Inject('MINIO_CLIENT')
     private readonly minioClient?: MinioClient,
 
     @Optional()
-    @Inject(MINIO_PUBLIC_CLIENT)
+    @Inject('MINIO_PUBLIC_CLIENT')
     private readonly minioPublicClient?: MinioClient,
   ) {}
 

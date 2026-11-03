@@ -30,6 +30,7 @@ import { BusinessOwnerGuard } from './guards/business-owner.guard';
     JwtAuthGuard,
     BusinessMembershipGuard,
     BusinessPermissionGuard,
+    BusinessOwnerGuard,
   ],
   exports: [
     JwtModule,
