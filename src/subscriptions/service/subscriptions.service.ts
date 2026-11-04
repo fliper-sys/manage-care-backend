@@ -264,7 +264,7 @@ export class SubscriptionsService {
     db: QueryClient,
     data: {
       userId?: string;
-      businessId?: string;
+      businessId?: string | null;
       action: string;
       planId?: string;
       planTier?: string;
@@ -419,6 +419,11 @@ export class SubscriptionsService {
         explicitBusinessId,
         db,
       );
+      if(!businessId && !userId) {
+        throw new BadRequestException(
+          'Either businessId or userId must be provided',
+        );
+      }
 
       if (
         businessId &&

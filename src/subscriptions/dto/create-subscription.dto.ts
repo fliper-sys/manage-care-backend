@@ -50,13 +50,6 @@ export class ActivateSubscriptionDto {
   mode?: string;
 }
 
-import {
-  IsString,
-  IsOptional,
-  IsNumber,
-  IsPositive,
-} from 'class-validator';
-
 export class SyncSubscriptionDto {
   @IsString()
   planId: string;
@@ -89,7 +82,6 @@ export class SyncSubscriptionDto {
   receiptUrl?: string;
 }
 
-import { IsOptional, IsString } from 'class-validator';
 
 export class SubscriptionActionDto {
   @IsOptional()
