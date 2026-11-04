@@ -53,7 +53,7 @@ import { HospitalityQuotaModule } from './hospitality-quota/hospitality-quota.mo
     DistributorsModule,
     InvoicesModule,
     UploadModule,
-    AdministrativeModule,
+    //AdministrativeModule,
     AttendanceModule,
     HospitalityQuotaModule,
   ],
