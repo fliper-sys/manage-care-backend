@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 
-import { AdministrativeController, AdministrativeEntitlementGuard } from './controller/administrative.controller';
+import { AdministrativeController,  } from './controller/administrative.controller';
 import { AdministrativeService } from './service/administrative.service';
 import { PrismaModule } from '@app/common';
 
@@ -9,7 +9,6 @@ import { PrismaModule } from '@app/common';
   controllers: [AdministrativeController],
   providers: [
     AdministrativeService,
-    AdministrativeEntitlementGuard,
   ],
   exports: [AdministrativeService],
 })

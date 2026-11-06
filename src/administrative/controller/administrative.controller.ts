@@ -9,551 +9,779 @@ import {
   Put,
   Query,
   Req,
-  UseGuards,
-  Injectable,
-  CanActivate,
-  ExecutionContext,
-  BadRequestException,
 } from '@nestjs/common';
 
 import { AdministrativeService } from '../service/administrative.service';
-import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
-import { isUuid } from '../constants/administrative.helpers';
-
-@Injectable()
-export class AdministrativeEntitlementGuard implements CanActivate {
-  constructor(
-    private readonly administrativeService: AdministrativeService,
-  ) {}
-
-  async canActivate(context: ExecutionContext): Promise<boolean> {
-    const req = context.switchToHttp().getRequest();
-
-    const businessId = req.params.businessId;
-
-    if (!isUuid(businessId)) {
-      throw new BadRequestException(
-        'businessId must be a valid id',
-      );
-    }
-
-    req.entitlement =
-      await this.administrativeService.assertEntitlement(
-        businessId,
-      );
-
-    return true;
-  }
-}
 
 @Controller('administrative')
-@UseGuards(
-  BusinessMembershipGuard,
-  AdministrativeEntitlementGuard,
-)
 export class AdministrativeController {
   constructor(
     private readonly administrativeService: AdministrativeService,
   ) {}
 
   /**
-   * Equivalent to the pagination middleware used by the Express router.
-   * If your existing NestJS pagination utility already populates req.pagination,
-   * this method will retain its values.
+   * Auth context populated by the existing authentication/
+   * business-membership middleware or guard.
    */
-  private preparePagination(req: any) {
-    if (req.pagination) return;
+  private user(req: any) {
+    return req.user;
+  }
 
-    const page = Math.max(1, Number(req.query.page) || 1);
+  private membership(req: any) {
+    return req.businessMembership;
+  }
+
+  private entitlement(req: any) {
+    return req.entitlement;
+  }
+
+  /**
+   * The service's paged-list methods receive page and limit.
+   */
+  private pagination(query: any) {
+    const page = Math.max(1, Number(query?.page) || 1);
     const limit = Math.min(
       100,
-      Math.max(1, Number(req.query.limit) || 20),
+      Math.max(1, Number(query?.limit) || 20),
     );
 
-    req.pagination = {
+    return {
       page,
       limit,
       offset: (page - 1) * limit,
     };
   }
 
+  // ============================================================
+  // DASHBOARD
+  // ============================================================
+
   @Get(':businessId/dashboard')
-  dashboard(@Req() req: any) {
-    return this.administrativeService.dashboard(req);
+  getDashboard(
+    @Param('businessId') businessId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getDashboard(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      this.entitlement(req),
+    );
   }
 
-  // ── Clients ──────────────────────────────────────────────
+  // ============================================================
+  // CLIENTS
+  // ============================================================
 
   @Get(':businessId/clients')
-  listClients(@Req() req: any) {
-    this.preparePagination(req);
-    return this.administrativeService.listClients(req);
-  }
-
-  @Get(':businessId/staffing')
-  staffing(@Req() req: any) {
-    return this.administrativeService.staffing(req);
-  }
-
-  @Get(':businessId/calendar')
-  calendar(@Req() req: any) {
-    return this.administrativeService.calendar(req);
-  }
-
-  @Post(':businessId/calendar-events')
-  createCalendarEvent(@Req() req: any) {
-    return this.administrativeService.createCalendarEvent(req);
+  getClients(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getClients(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      query,
+      this.pagination(query),
+    );
   }
 
   @Post(':businessId/clients')
-  createClient(@Req() req: any) {
-    return this.administrativeService.createClient(req);
+  createClient(
+    @Param('businessId') businessId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createClient(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      this.entitlement(req),
+      body,
+    );
   }
 
   @Get(':businessId/clients/:clientId')
-  getClient(@Req() req: any) {
-    return this.administrativeService.getClient(req);
+  getClient(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getClient(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+    );
   }
 
   @Get(':businessId/clients/:clientId/security')
-  getClientSecurity(@Req() req: any) {
-    return this.administrativeService.getClientSecurity(req);
+  getClientSecurity(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getClientSecurity(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+    );
   }
 
   @Put(':businessId/clients/:clientId/security/passcode')
-  rotateClientPasscode(@Req() req: any) {
-    return this.administrativeService.rotateClientPasscode(req);
+  rotateClientPasscode(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.rotateClientPasscode(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+    );
   }
 
   @Put(':businessId/clients/:clientId/credentials')
-  updateClientCredentials(@Req() req: any) {
-    return this.administrativeService.updateClientCredentials(req);
+  updateClientCredentials(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.updateClientCredentials(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
   }
 
   @Post(':businessId/clients/:clientId/credentials/reveal')
-  revealClientCredentials(@Req() req: any) {
-    return this.administrativeService.revealClientCredentials(req);
+  revealClientCredentials(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.revealClientCredentials(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
   }
 
   @Patch(':businessId/clients/:clientId')
-  updateClient(@Req() req: any) {
-    return this.administrativeService.updateClient(req);
+  updateClient(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.updateClient(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
   }
 
   @Delete(':businessId/clients/:clientId')
-  archiveClient(@Req() req: any) {
-    return this.administrativeService.archiveClient(req);
+  archiveClient(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.archiveClient(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+    );
   }
 
   @Post(':businessId/clients/:clientId/restore')
-  restoreClient(@Req() req: any) {
-    return this.administrativeService.restoreClient(req);
+  restoreClient(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.restoreClient(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+      this.entitlement(req),
+    );
+  }
+
+  // ============================================================
+  // STAFFING AND CLIENT WORKERS
+  // ============================================================
+
+  @Get(':businessId/staffing')
+  getStaffing(
+    @Param('businessId') businessId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getStaffing(
+      businessId,
+      this.membership(req),
+    );
   }
 
   @Put(':businessId/clients/:clientId/workers/:workerId')
-  assignWorker(@Req() req: any) {
-    return this.administrativeService.assignWorker(req);
+  assignWorkerToClient(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Param('workerId') workerId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.assignWorkerToClient(
+      businessId,
+      clientId,
+      workerId,
+      this.user(req),
+      this.membership(req),
+    );
   }
 
   @Delete(':businessId/clients/:clientId/workers/:workerId')
-  unassignWorker(@Req() req: any) {
-    return this.administrativeService.unassignWorker(req);
+  unassignWorkerFromClient(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Param('workerId') workerId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.unassignWorkerFromClient(
+      businessId,
+      clientId,
+      workerId,
+      this.user(req),
+      this.membership(req),
+    );
   }
 
-  // ── Folders ──────────────────────────────────────────────
+  // ============================================================
+  // CALENDAR
+  // ============================================================
+
+  @Get(':businessId/calendar')
+  getCalendar(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getCalendar(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      query,
+    );
+  }
+
+  @Post(':businessId/calendar-events')
+  createCalendarEvent(
+    @Param('businessId') businessId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createCalendarEvent(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
+  }
+
+  // ============================================================
+  // CLIENT FOLDERS
+  // ============================================================
 
   @Get(':businessId/clients/:clientId/folders')
-  listFolders(@Req() req: any) {
-    return this.administrativeService.listFolders(req);
+  getClientFolders(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getClientFolders(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+    );
   }
 
   @Post(':businessId/clients/:clientId/folders')
-  createFolder(@Req() req: any) {
-    return this.administrativeService.createFolder(req);
+  createClientFolder(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createClientFolder(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
   }
 
-  // ── Documents ────────────────────────────────────────────
+  // ============================================================
+  // DOCUMENTS
+  // ============================================================
 
   @Get(':businessId/clients/:clientId/documents')
-  listDocuments(@Req() req: any) {
-    this.preparePagination(req);
-    return this.administrativeService.listDocuments(req);
+  getClientDocuments(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Query() query: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getClientDocuments(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+      query,
+      this.pagination(query),
+    );
   }
 
   @Post(':businessId/clients/:clientId/documents')
-  createDocument(@Req() req: any) {
-    return this.administrativeService.createDocument(req);
+  createClientDocument(
+    @Param('businessId') businessId: string,
+    @Param('clientId') clientId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createClientDocument(
+      businessId,
+      clientId,
+      this.user(req),
+      this.membership(req),
+      this.entitlement(req),
+      body,
+    );
   }
 
-  // ── Document versions and downloads ────────────────────
+  @Get(':businessId/documents/:documentId/versions')
+  getDocumentVersions(
+    @Param('businessId') businessId: string,
+    @Param('documentId') documentId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getDocumentVersions(
+      businessId,
+      documentId,
+      this.user(req),
+      this.membership(req),
+    );
+  }
 
-@Get(':businessId/documents/:documentId/versions')
-getDocumentVersions(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('documentId') documentId: string,
-) {
-  return this.administrativeService.getDocumentVersions(
-    req,
-    businessId,
-    documentId,
-  );
-}
+  @Post(':businessId/documents/:documentId/versions')
+  createDocumentVersion(
+    @Param('businessId') businessId: string,
+    @Param('documentId') documentId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createDocumentVersion(
+      businessId,
+      documentId,
+      this.user(req),
+      this.membership(req),
+      this.entitlement(req),
+      body,
+    );
+  }
 
-@Post(':businessId/documents/:documentId/versions')
-createDocumentVersion(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('documentId') documentId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.createDocumentVersion(
-    req,
-    businessId,
-    documentId,
-    body,
-  );
-}
+  @Get(':businessId/documents/:documentId/download')
+  downloadDocument(
+    @Param('businessId') businessId: string,
+    @Param('documentId') documentId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.downloadDocument(
+      businessId,
+      documentId,
+      this.user(req),
+      this.membership(req),
+    );
+  }
 
-@Get(':businessId/documents/:documentId/download')
-getDocumentDownload(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('documentId') documentId: string,
-) {
-  return this.administrativeService.getDocumentDownload(
-    req,
-    businessId,
-    documentId,
-  );
-}
+  @Get(':businessId/documents/:documentId/versions/:versionId/download')
+  downloadDocumentVersion(
+    @Param('businessId') businessId: string,
+    @Param('documentId') documentId: string,
+    @Param('versionId') versionId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.downloadDocumentVersion(
+      businessId,
+      documentId,
+      versionId,
+      this.user(req),
+      this.membership(req),
+    );
+  }
 
-@Get(':businessId/documents/:documentId/versions/:versionId/download')
-getDocumentVersionDownload(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('documentId') documentId: string,
-  @Param('versionId') versionId: string,
-) {
-  return this.administrativeService.getDocumentVersionDownload(
-    req,
-    businessId,
-    documentId,
-    versionId,
-  );
-}
+  @Post(':businessId/documents/:documentId/assignments')
+  assignDocument(
+    @Param('businessId') businessId: string,
+    @Param('documentId') documentId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.assignDocument(
+      businessId,
+      documentId,
+      this.user(req),
+      this.membership(req),
+      body,
+      req.io,
+    );
+  }
 
-@Post(':businessId/documents/:documentId/assignments')
-assignDocument(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('documentId') documentId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.assignDocument(
-    req,
-    businessId,
-    documentId,
-    body,
-  );
-}
+  // ============================================================
+  // TASKS
+  // ============================================================
 
-// ── Tasks ──────────────────────────────────────────────
+  @Get(':businessId/tasks')
+  getTasks(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getTasks(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      query,
+      this.pagination(query),
+    );
+  }
 
-@Get(':businessId/tasks')
-getTasks(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Query() query: any,
-) {
-  return this.administrativeService.getTasks(
-    req,
-    businessId,
-    query,
-  );
-}
+  @Post(':businessId/tasks')
+  createTask(
+    @Param('businessId') businessId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createTask(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      body,
+      req.io,
+    );
+  }
 
-@Post(':businessId/tasks')
-createTask(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.createTask(
-    req,
-    businessId,
-    body,
-  );
-}
+  @Get(':businessId/tasks/:taskId/comments')
+  getTaskComments(
+    @Param('businessId') businessId: string,
+    @Param('taskId') taskId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getTaskComments(
+      businessId,
+      taskId,
+      this.user(req),
+      this.membership(req),
+    );
+  }
 
-@Get(':businessId/tasks/:taskId/comments')
-getTaskComments(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('taskId') taskId: string,
-) {
-  return this.administrativeService.getTaskComments(
-    req,
-    businessId,
-    taskId,
-  );
-}
+  @Post(':businessId/tasks/:taskId/comments')
+  createTaskComment(
+    @Param('businessId') businessId: string,
+    @Param('taskId') taskId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createTaskComment(
+      businessId,
+      taskId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
+  }
 
-@Post(':businessId/tasks/:taskId/comments')
-createTaskComment(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('taskId') taskId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.createTaskComment(
-    req,
-    businessId,
-    taskId,
-    body,
-  );
-}
+  @Patch(':businessId/tasks/:taskId')
+  updateTask(
+    @Param('businessId') businessId: string,
+    @Param('taskId') taskId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.updateTask(
+      businessId,
+      taskId,
+      this.user(req),
+      this.membership(req),
+      body,
+      req.io,
+    );
+  }
 
-@Patch(':businessId/tasks/:taskId')
-updateTask(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('taskId') taskId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.updateTask(
-    req,
-    businessId,
-    taskId,
-    body,
-  );
-}
+  @Post(':businessId/tasks/:taskId/submit')
+  submitTask(
+    @Param('businessId') businessId: string,
+    @Param('taskId') taskId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.submitTask(
+      businessId,
+      taskId,
+      this.user(req),
+      body,
+      req.io,
+    );
+  }
 
-@Post(':businessId/tasks/:taskId/submit')
-submitTask(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('taskId') taskId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.submitTask(
-    req,
-    businessId,
-    taskId,
-    body,
-  );
-}
+  @Post(':businessId/tasks/:taskId/review')
+  reviewTask(
+    @Param('businessId') businessId: string,
+    @Param('taskId') taskId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.reviewTask(
+      businessId,
+      taskId,
+      this.user(req),
+      this.membership(req),
+      body,
+      req.io,
+    );
+  }
 
-@Post(':businessId/tasks/:taskId/review')
-reviewTask(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('taskId') taskId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.reviewTask(
-    req,
-    businessId,
-    taskId,
-    body,
-  );
-}
+  // ============================================================
+  // FINANCIAL ENTRIES
+  // ============================================================
 
-// ── Financial entries ──────────────────────────────────
+  @Get(':businessId/financial-entries')
+  getFinancialEntries(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getFinancialEntries(
+      businessId,
+      this.membership(req),
+      query,
+      this.pagination(query),
+    );
+  }
 
-@Get(':businessId/financial-entries')
-getFinancialEntries(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Query() query: any,
-) {
-  return this.administrativeService.getFinancialEntries(
-    req,
-    businessId,
-    query,
-  );
-}
+  @Post(':businessId/financial-entries')
+  createFinancialEntry(
+    @Param('businessId') businessId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createFinancialEntry(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
+  }
 
-@Post(':businessId/financial-entries')
-createFinancialEntry(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.createFinancialEntry(
-    req,
-    businessId,
-    body,
-  );
-}
+  @Patch(':businessId/financial-entries/:entryId')
+  updateFinancialEntry(
+    @Param('businessId') businessId: string,
+    @Param('entryId') entryId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.updateFinancialEntry(
+      businessId,
+      entryId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
+  }
 
-@Patch(':businessId/financial-entries/:entryId')
-updateFinancialEntry(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('entryId') entryId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.updateFinancialEntry(
-    req,
-    businessId,
-    entryId,
-    body,
-  );
-}
+  // ============================================================
+  // INVOICES
+  // ============================================================
 
-// ── Invoices ───────────────────────────────────────────
+  @Get(':businessId/invoices')
+  getInvoices(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getInvoices(
+      businessId,
+      this.membership(req),
+      this.pagination(query),
+    );
+  }
 
-@Get(':businessId/invoices')
-getInvoices(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Query() query: any,
-) {
-  return this.administrativeService.getInvoices(
-    req,
-    businessId,
-    query,
-  );
-}
+  @Post(':businessId/invoices')
+  createInvoice(
+    @Param('businessId') businessId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createInvoice(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
+  }
 
-@Post(':businessId/invoices')
-createInvoice(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.createInvoice(
-    req,
-    businessId,
-    body,
-  );
-}
+  @Get(':businessId/invoices/:invoiceId')
+  getInvoice(
+    @Param('businessId') businessId: string,
+    @Param('invoiceId') invoiceId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getInvoice(
+      businessId,
+      invoiceId,
+      this.membership(req),
+    );
+  }
 
-@Get(':businessId/invoices/:invoiceId')
-getInvoice(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('invoiceId') invoiceId: string,
-) {
-  return this.administrativeService.getInvoice(
-    req,
-    businessId,
-    invoiceId,
-  );
-}
+  @Post(':businessId/invoices/:invoiceId/send')
+  sendInvoice(
+    @Param('businessId') businessId: string,
+    @Param('invoiceId') invoiceId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.sendInvoice(
+      businessId,
+      invoiceId,
+      this.user(req),
+      this.membership(req),
+    );
+  }
 
-@Post(':businessId/invoices/:invoiceId/send')
-sendInvoice(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('invoiceId') invoiceId: string,
-) {
-  return this.administrativeService.sendInvoice(
-    req,
-    businessId,
-    invoiceId,
-  );
-}
+  @Post(':businessId/invoices/:invoiceId/void')
+  voidInvoice(
+    @Param('businessId') businessId: string,
+    @Param('invoiceId') invoiceId: string,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.voidInvoice(
+      businessId,
+      invoiceId,
+      this.user(req),
+      this.membership(req),
+    );
+  }
 
-@Post(':businessId/invoices/:invoiceId/void')
-voidInvoice(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('invoiceId') invoiceId: string,
-) {
-  return this.administrativeService.voidInvoice(
-    req,
-    businessId,
-    invoiceId,
-  );
-}
+  @Post(':businessId/invoices/:invoiceId/payments')
+  recordInvoicePayment(
+    @Param('businessId') businessId: string,
+    @Param('invoiceId') invoiceId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.recordInvoicePayment(
+      businessId,
+      invoiceId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
+  }
 
-@Post(':businessId/invoices/:invoiceId/payments')
-recordInvoicePayment(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('invoiceId') invoiceId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.recordInvoicePayment(
-    req,
-    businessId,
-    invoiceId,
-    body,
-  );
-}
+  @Post(':businessId/invoices/:invoiceId/email')
+  emailInvoice(
+    @Param('businessId') businessId: string,
+    @Param('invoiceId') invoiceId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.emailInvoice(
+      businessId,
+      invoiceId,
+      this.user(req),
+      this.membership(req),
+      body,
+      req.sendMail,
+    );
+  }
 
-@Post(':businessId/invoices/:invoiceId/email')
-emailInvoice(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('invoiceId') invoiceId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.emailInvoice(
-    req,
-    businessId,
-    invoiceId,
-    body,
-  );
-}
+  // ============================================================
+  // OBLIGATIONS
+  // ============================================================
 
-// ── Obligations ────────────────────────────────────────
+  @Get(':businessId/obligations')
+  getObligations(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getObligations(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      query,
+      this.pagination(query),
+    );
+  }
 
-@Get(':businessId/obligations')
-getObligations(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Query() query: any,
-) {
-  return this.administrativeService.getObligations(
-    req,
-    businessId,
-    query,
-  );
-}
+  @Post(':businessId/obligations')
+  createObligation(
+    @Param('businessId') businessId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.createObligation(
+      businessId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
+  }
 
-@Post(':businessId/obligations')
-createObligation(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.createObligation(
-    req,
-    businessId,
-    body,
-  );
-}
+  @Post(':businessId/obligations/:obligationId/complete')
+  completeObligation(
+    @Param('businessId') businessId: string,
+    @Param('obligationId') obligationId: string,
+    @Body() body: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.completeObligation(
+      businessId,
+      obligationId,
+      this.user(req),
+      this.membership(req),
+      body,
+    );
+  }
 
-@Post(':businessId/obligations/:obligationId/complete')
-completeObligation(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Param('obligationId') obligationId: string,
-  @Body() body: any,
-) {
-  return this.administrativeService.completeObligation(
-    req,
-    businessId,
-    obligationId,
-    body,
-  );
-}
+  // ============================================================
+  // ACTIVITY
+  // ============================================================
 
-// ── Activity ───────────────────────────────────────────
-
-@Get(':businessId/activity')
-getActivity(
-  @Req() req: any,
-  @Param('businessId') businessId: string,
-  @Query() query: any,
-) {
-  return this.administrativeService.getActivity(
-    req,
-    businessId,
-    query,
-  );
-}
+  @Get(':businessId/activity')
+  getActivity(
+    @Param('businessId') businessId: string,
+    @Query() query: any,
+    @Req() req: any,
+  ) {
+    return this.administrativeService.getActivity(
+      businessId,
+      this.membership(req),
+      query,
+      this.pagination(query),
+    );
+  }
 }

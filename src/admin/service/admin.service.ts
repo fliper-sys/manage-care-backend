@@ -1352,10 +1352,10 @@ export class AdminService {
 
         io?.to(`user:${recipient.id}`)
           .emit('notification', rows[0]);
-      } catch (error) {
+      } catch (error: any) {
         console.error(
           `[Admin] Subscription notification skipped for ${recipient.id}`,
-          error.message,
+          error?.message ?? String(error),
         );
       }
     }
@@ -1794,10 +1794,10 @@ export class AdminService {
 
         io?.to(`user:${userId}`)
           .emit('notification', rows[0]);
-      } catch (error) {
+      } catch (error: any) {
         console.error(
           `[Admin] Broadcast notification skipped for ${userId}:`,
-          error.message,
+          error?.message ?? String(error),
         );
       }
     }

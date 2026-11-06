@@ -8,6 +8,7 @@ import { JwtAuthGuard } from './guards/jwt-auth.guard';
 import { BusinessPermissionGuard } from './guards/business-permission.guard';
 import { BusinessMembershipGuard } from './guards/business-membership.guard';
 import { BusinessOwnerGuard } from './guards/business-owner.guard';
+import { BusinessReadAccessGuard } from './guards/business-read-access.guard';
 import { PumpReviewManagerGuard } from './guards/pump-review-manager.guard';
 import { CashTotalsAdminGuard } from './guards/cash-totals-admin.guard';
 import { PlatformAdminGuard } from './guards/platform-admin.guard';
@@ -34,6 +35,7 @@ import { PlatformAdminGuard } from './guards/platform-admin.guard';
     BusinessMembershipGuard,
     BusinessPermissionGuard,
     BusinessOwnerGuard,
+    BusinessReadAccessGuard,
     PumpReviewManagerGuard,
     CashTotalsAdminGuard,
     PlatformAdminGuard
@@ -43,7 +45,8 @@ import { PlatformAdminGuard } from './guards/platform-admin.guard';
     JwtAuthGuard,
     BusinessMembershipGuard,
     BusinessPermissionGuard,
-    BusinessOwnerGuard
+    BusinessOwnerGuard,
+    BusinessReadAccessGuard
   ],
 })
 export class AuthModule {}
