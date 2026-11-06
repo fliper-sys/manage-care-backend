@@ -47,7 +47,7 @@ import { HospitalityQuotaModule } from './hospitality-quota/hospitality-quota.mo
     RestaurantModule,
     HotelModule,
     ProcurementModule,
-    PumpsModule,
+    //PumpsModule,
     SubscriptionsModule,
     PaymentModule,
     DistributorsModule,
