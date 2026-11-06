@@ -12,9 +12,10 @@ import {
 import { InvoicesService } from '../service/invoices.service';
 import { CreateInvoiceDto } from '../dto/create-invoice.dto';
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 
 @Controller('invoices')
-@UseGuards(BusinessMembershipGuard)
+@UseGuards(JwtAuthGuard, BusinessMembershipGuard)
 export class InvoicesController {
   constructor(
     private readonly invoicesService: InvoicesService,

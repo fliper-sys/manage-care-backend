@@ -1,9 +1,15 @@
 import { Module } from '@nestjs/common';
-import { AdministrativeService } from './administrative.service';
-import { AdministrativeController } from './administrative.controller';
+
+import { AdministrativeController,  } from './controller/administrative.controller';
+import { AdministrativeService } from './service/administrative.service';
+import { PrismaModule } from '@app/common';
 
 @Module({
+  imports: [PrismaModule],
   controllers: [AdministrativeController],
-  providers: [AdministrativeService],
+  providers: [
+    AdministrativeService,
+  ],
+  exports: [AdministrativeService],
 })
 export class AdministrativeModule {}

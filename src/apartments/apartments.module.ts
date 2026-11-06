@@ -1,9 +1,19 @@
+
 import { Module } from '@nestjs/common';
-import { ApartmentsService } from './apartments.service';
-import { ApartmentsController } from './apartments.controller';
+
+import { ApartmentController } from './controller/apartments.controller';
+import { ApartmentsService } from './service/apartments.service';
+
+import { PrismaModule } from '@app/common';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
-  controllers: [ApartmentsController],
+  imports: [
+    PrismaModule,
+    AuthModule,
+  ],
+  controllers: [ApartmentController],
   providers: [ApartmentsService],
+  exports: [ApartmentsService],
 })
 export class ApartmentsModule {}

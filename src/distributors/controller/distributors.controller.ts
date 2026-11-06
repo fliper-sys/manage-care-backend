@@ -18,6 +18,7 @@ import { CreateDistributorDto } from '../dto/create-distributor.dto';
 import { ListDistributorSalesDto } from '../dto/create-distributor.dto';
 import { CreateDistributorSaleDto } from '../dto/create-distributor.dto';
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
+import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 
 interface AuthenticatedRequest {
   user?: {
@@ -26,7 +27,7 @@ interface AuthenticatedRequest {
 }
 
 @Controller('distributors')
-@UseGuards(BusinessMembershipGuard)
+@UseGuards(JwtAuthGuard, BusinessMembershipGuard)
 export class DistributorsController {
   constructor(
     private readonly distributorsService: DistributorsService,

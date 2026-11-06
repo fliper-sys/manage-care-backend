@@ -42,9 +42,7 @@ export class BusinessMembershipGuard implements CanActivate {
     const request = context
       .switchToHttp()
       .getRequest<AuthenticatedRequest>();
-
     const user = request.user;
-
     // Anonymous users cannot access business-scoped data.
     if (user?.isAnon) {
       throw new UnauthorizedException({
