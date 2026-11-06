@@ -20,7 +20,7 @@ import { Type } from 'class-transformer';
 export class CreateCalendarEventDto {
   @IsString()
   @MaxLength(200)
-  title: string;
+  title!: string;
 
   @IsOptional()
   @IsString()
@@ -28,7 +28,7 @@ export class CreateCalendarEventDto {
   description?: string;
 
   @IsString()
-  startsAt: string;
+  startsAt!: string;
 
   @IsOptional()
   @IsUUID()
@@ -39,7 +39,7 @@ export class CreateClientDto {
   @IsString()
   @MinLength(1)
   @MaxLength(200)
-  name: string;
+  name!: string;
 
   @IsOptional()
   @IsString()
@@ -87,15 +87,15 @@ export class ClientCredentialDto {
 
   @IsString()
   @MaxLength(120)
-  portal: string;
+  portal!: string;
 
   @IsString()
   @MaxLength(254)
-  username: string;
+  username!: string;
 
   @IsString()
   @MaxLength(1000)
-  password: string;
+  password!: string;
 
   @IsOptional()
   @IsString()
@@ -107,26 +107,26 @@ export class SaveCredentialsDto {
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => ClientCredentialDto)
-  credentials: ClientCredentialDto[];
+  credentials!: ClientCredentialDto[];
 }
 
 export class RevealCredentialsDto {
   @IsString()
   @MinLength(6)
   @MaxLength(6)
-  passcode: string;
+  passcode!: string;
 }
 
 export class AssignWorkerDto {
   @IsUUID()
-  workerId: string;
+  workerId!: string;
 }
 
 export class CreateFolderDto {
   @IsString()
   @MinLength(1)
   @MaxLength(120)
-  name: string;
+  name!: string;
 }
 
 export class CreateDocumentDto {
@@ -136,37 +136,37 @@ export class CreateDocumentDto {
 
   @IsString()
   @MaxLength(255)
-  fileName: string;
+  fileName!: string;
 
   @IsString()
   @MaxLength(14 * 1024 * 1024)
-  fileUrl: string;
+  fileUrl!: string;
 
   @IsNumber()
   @Min(0)
-  fileSizeBytes: number;
+  fileSizeBytes!: number;
 
   @IsString()
   @MaxLength(150)
-  mimeType: string;
+  mimeType!: string;
 }
 
 export class CreateDocumentVersionDto {
   @IsString()
   @MaxLength(255)
-  fileName: string;
+  fileName!: string;
 
   @IsString()
   @MaxLength(14 * 1024 * 1024)
-  fileUrl: string;
+  fileUrl!: string;
 
   @IsNumber()
   @Min(0)
-  fileSizeBytes: number;
+  fileSizeBytes!: number;
 
   @IsString()
   @MaxLength(150)
-  mimeType: string;
+  mimeType!: string;
 
   @IsOptional()
   @IsString()
@@ -176,7 +176,7 @@ export class CreateDocumentVersionDto {
 
 export class AssignDocumentDto {
   @IsUUID()
-  workerId: string;
+  workerId!: string;
 
   @IsOptional()
   @IsString()
@@ -196,7 +196,7 @@ export class AssignDocumentDto {
 export class CreateTaskDto {
   @IsString()
   @MaxLength(200)
-  title: string;
+  title!: string;
 
   @IsOptional()
   @IsString()
@@ -248,12 +248,12 @@ export class CreateTaskCommentDto {
   @IsString()
   @MinLength(1)
   @MaxLength(2000)
-  body: string;
+  body!: string;
 }
 
 export class ReviewTaskDto {
   @IsIn(['approve', 'reject'])
-  decision: 'approve' | 'reject';
+  decision!: 'approve' | 'reject';
 
   @IsOptional()
   @IsIn(['replace_original', 'store_as_new_version'])
@@ -267,15 +267,15 @@ export class ReviewTaskDto {
 
 export class CreateFinancialEntryDto {
   @IsIn(['revenue', 'expense'])
-  type: 'revenue' | 'expense';
+  type!: 'revenue' | 'expense';
 
   @IsString()
   @MaxLength(200)
-  description: string;
+  description!: string;
 
   @IsNumber()
   @Min(0.01)
-  amount: number;
+  amount!: number;
 
   @IsOptional()
   @IsString()
@@ -320,22 +320,22 @@ export class UpdateFinancialEntryDto {
 export class InvoiceItemDto {
   @IsString()
   @MaxLength(500)
-  description: string;
+  description!: string;
 
   @Type(() => Number)
   @IsNumber()
   @Min(0.0001)
-  quantity: number;
+  quantity!: number;
 
   @Type(() => Number)
   @IsNumber()
   @Min(0)
-  unitPrice: number;
+  unitPrice!: number;
 }
 
 export class CreateInvoiceDto {
   @IsUUID()
-  clientId: string;
+  clientId!: string;
 
   @IsOptional()
   @IsString()
@@ -343,10 +343,10 @@ export class CreateInvoiceDto {
   currency?: string;
 
   @IsString()
-  issueDate: string;
+  issueDate!: string;
 
   @IsString()
-  dueDate: string;
+  dueDate!: string;
 
   @IsOptional()
   @Type(() => Number)
@@ -363,14 +363,14 @@ export class CreateInvoiceDto {
   @Min(1)
   @ValidateNested({ each: true })
   @Type(() => InvoiceItemDto)
-  items: InvoiceItemDto[];
+  items!: InvoiceItemDto[];
 }
 
 export class RecordInvoicePaymentDto {
   @Type(() => Number)
   @IsNumber()
   @Min(0.01)
-  amount: number;
+  amount!: number;
 
   @IsOptional()
   @IsString()
@@ -395,20 +395,20 @@ export class RecordInvoicePaymentDto {
 export class CreateObligationDto {
   @IsString()
   @MaxLength(200)
-  title: string;
+  title!: string;
 
   @IsOptional()
   @IsUUID()
   clientId?: string;
 
   @IsIn(['fixed', 'trailing'])
-  recurrenceType: 'fixed' | 'trailing';
+  recurrenceType!: 'fixed' | 'trailing';
 
   @Type(() => Number)
   @IsInt()
   @Min(1)
   @Max(3650)
-  intervalDays: number;
+  intervalDays!: number;
 
   @IsOptional()
   @Type(() => Number)
@@ -418,7 +418,7 @@ export class CreateObligationDto {
   fixedDayOfMonth?: number;
 
   @IsString()
-  nextDueAt: string;
+  nextDueAt!: string;
 
   @IsOptional()
   @IsUUID()

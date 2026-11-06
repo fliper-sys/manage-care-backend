@@ -16,9 +16,13 @@ import type { Response } from 'express';
 
 import { SalesService } from '../service/sales.service';
 
-import { CreateSaleDto } from '../dto/create-sale.dto';
-import { UpdateSaleDto } from '../dto/create-sale.dto';
-import { SalesQueryDto } from '../dto/create-sale.dto';
+import {
+  CreateSaleDto,
+  DeleteSaleDto,
+  SalesQueryDto,
+  SalesSummaryQueryDto,
+  UpdateSaleDto,
+} from '../dto/create-sale.dto';
 
 @Controller('sales')
 export class SalesController {
@@ -53,20 +57,12 @@ export class SalesController {
   async getSalesSummary(
     @Req() req: any,
     @Param('businessId') businessId: string,
-    @Query('period') period?: string,
-    @Query('startDate') startDate?: string,
-    @Query('endDate') endDate?: string,
-    @Query('saleType') saleType?: string,
+    @Query() query: SalesSummaryQueryDto,
   ) {
     return this.salesService.getSalesSummary(
       req.user.id,
       businessId,
-      {
-        period,
-        startDate,
-        endDate,
-        saleType,
-      },
+      query,
     );
   }
 
@@ -163,7 +159,7 @@ export class SalesController {
     @Req() req: any,
     @Param('businessId') businessId: string,
     @Param('id') id: string,
-    @Body() body: { reason?: string },
+    @Body() body: DeleteSaleDto,
   ) {
     return this.salesService.deleteSale(
       req.user.id,

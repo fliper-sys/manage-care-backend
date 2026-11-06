@@ -10,9 +10,12 @@ import { createHash } from 'crypto';
 
 import { PrismaService } from '@app/common';
 
-import { CreateSaleDto } from '../dto/create-sale.dto';
-import { UpdateSaleDto } from '../dto/create-sale.dto';
-import { SalesQueryDto } from '../dto/create-sale.dto';
+import {
+  CreateSaleDto,
+  SalesQueryDto,
+  SalesSummaryQueryDto,
+  UpdateSaleDto,
+} from '../dto/create-sale.dto';
 
 type QueryClient = {
   $queryRawUnsafe<T = unknown>(
@@ -273,12 +276,7 @@ export class SalesService {
   async getSalesSummary(
     userId: string,
     businessId: string,
-    query: {
-      period?: string;
-      startDate?: string;
-      endDate?: string;
-      saleType?: string;
-    },
+    query: SalesSummaryQueryDto,
   ) {
     await this.assertBusinessReadAccess(userId, businessId);
 

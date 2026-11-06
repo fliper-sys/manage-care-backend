@@ -5,6 +5,12 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '@app/common';
+import {
+  BakeryResuppliesQueryDto,
+  InventoryHistoryQueryDto,
+  InventoryQueryDto,
+  UpdateInventoryQuantityDto,
+} from '../dto/create-inventory.dto';
 
 @Injectable()
 export class InventoryService {
@@ -154,15 +160,7 @@ export class InventoryService {
 
 async findAll(
   businessId: string,
-  query: {
-    page?: number;
-    limit?: number;
-    category?: string;
-    storeId?: string;
-    search?: string;
-    lowStock?: string;
-    includeInactive?: string;
-  },
+  query: InventoryQueryDto,
 ) {
   const { page, limit, offset } = this.getPagination(
     query.page,
@@ -283,11 +281,7 @@ async findAll(
 
   async getBakeryResupplies(
     businessId: string,
-    query: {
-      page?: number;
-      limit?: number;
-      baker_id?: string;
-    },
+    query: BakeryResuppliesQueryDto,
   ) {
     const { page, limit, offset } = this.getPagination(
       query.page,
@@ -523,16 +517,9 @@ async findAll(
   async updateQuantity(
     businessId: string,
     id: string,
-    body: {
-      quantity: number;
-      operation?: string;
-    },
+    body: UpdateInventoryQuantityDto,
   ) {
     const { quantity, operation } = body;
-
-    if (quantity === undefined || quantity === null || Number.isNaN(Number(quantity))) {
-      throw new BadRequestException('Quantity is required');
-    }
 
     await this.ensureInventoryItem(businessId, id);
 
@@ -615,10 +602,7 @@ async findAll(
   async getHistory(
     businessId: string,
     id: string,
-    query: {
-      page?: number;
-      limit?: number;
-    },
+    query: InventoryHistoryQueryDto,
   ) {
     await this.ensureInventoryItem(businessId, id);
 

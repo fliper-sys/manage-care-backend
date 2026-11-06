@@ -33,7 +33,7 @@ export class CreateSaleItemDto {
   name?: string;
 
   @IsNumber()
-  quantity: number;
+  quantity!: number;
 
   @IsOptional()
   @IsNumber()
@@ -263,6 +263,30 @@ export class SalesQueryDto {
   @Min(1)
   @Max(500)
   limit?: number;
+}
+
+export class SalesSummaryQueryDto {
+  @IsOptional()
+  @IsString()
+  period?: string;
+
+  @IsOptional()
+  @IsString()
+  startDate?: string;
+
+  @IsOptional()
+  @IsString()
+  endDate?: string;
+
+  @IsOptional()
+  @IsString()
+  saleType?: string;
+}
+
+export class DeleteSaleDto {
+  @IsOptional()
+  @IsString()
+  reason?: string;
 }
 
 export class UpdateSaleDto {

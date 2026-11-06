@@ -12,6 +12,12 @@ import {
 } from '@nestjs/common';
 
 import { InventoryService } from '../service/inventory.service';
+import {
+  InventoryHistoryQueryDto,
+  InventoryQueryDto,
+  BakeryResuppliesQueryDto,
+  UpdateInventoryQuantityDto,
+} from '../dto/create-inventory.dto';
 
 @Controller('inventory')
 export class InventoryController {
@@ -23,7 +29,7 @@ export class InventoryController {
   @Get(':businessId')
   findAll(
     @Param('businessId') businessId: string,
-    @Query() query: any,
+    @Query() query: InventoryQueryDto,
   ) {
     return this.inventoryService.findAll(businessId, query);
   }
@@ -44,7 +50,7 @@ export class InventoryController {
   @Get(':businessId/bakery-resupplies')
   getBakeryResupplies(
     @Param('businessId') businessId: string,
-    @Query() query: any,
+    @Query() query: BakeryResuppliesQueryDto,
   ) {
     return this.inventoryService.getBakeryResupplies(
       businessId,
@@ -69,7 +75,7 @@ export class InventoryController {
   getHistory(
     @Param('businessId') businessId: string,
     @Param('id') id: string,
-    @Query() query: any,
+    @Query() query: InventoryHistoryQueryDto,
   ) {
     return this.inventoryService.getHistory(
       businessId,
@@ -111,7 +117,7 @@ export class InventoryController {
   updateQuantity(
     @Param('businessId') businessId: string,
     @Param('id') id: string,
-    @Body() body: any,
+    @Body() body: UpdateInventoryQuantityDto,
   ) {
     return this.inventoryService.updateQuantity(
       businessId,

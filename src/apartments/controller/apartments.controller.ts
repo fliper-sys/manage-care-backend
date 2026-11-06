@@ -13,6 +13,7 @@ import {
 
 import { ApartmentsService } from '../service/apartments.service'
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
+import { ApartmentBookingsQueryDto } from '../dto/create-apartment.dto';
 
 @Controller('apartment')
 @UseGuards(BusinessMembershipGuard)
@@ -61,17 +62,11 @@ export class ApartmentController {
   @Get(':businessId/bookings')
   findBookings(
     @Param('businessId') businessId: string,
-    @Query('apartmentId') apartmentId?: string,
-    @Query('unitId') unitId?: string,
-    @Query('limit') limit?: string,
+    @Query() query: ApartmentBookingsQueryDto,
   ) {
     return this.apartmentService.findBookings(
       businessId,
-      {
-        apartmentId,
-        unitId,
-        limit,
-      },
+      query,
     );
   }
 

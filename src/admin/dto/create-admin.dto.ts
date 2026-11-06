@@ -130,7 +130,7 @@ export class BusinessRestrictionDto {
     typeof value === 'string' ? value.toLowerCase() === 'true' : Boolean(value),
   )
   @IsBoolean()
-  restricted: boolean;
+  restricted!: boolean;
 
   @IsOptional()
   @IsString()
@@ -151,12 +151,12 @@ export class GrantSubscriptionDto {
   businessName?: string;
 
   @IsString()
-  tier: string;
+  tier!: string;
 
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  durationDays: number;
+  durationDays!: number;
 
   @IsOptional()
   @IsString()
@@ -167,7 +167,7 @@ export class ApproveSubscriptionDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  durationDays: number;
+  durationDays!: number;
 }
 
 export class DeclineSubscriptionDto {
@@ -178,7 +178,7 @@ export class DeclineSubscriptionDto {
 
 export class ApprovePaymentTransactionDto {
   @IsString()
-  planId: string;
+  planId!: string;
 
   @IsOptional()
   @IsString()
@@ -187,7 +187,7 @@ export class ApprovePaymentTransactionDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
-  durationDays: number;
+  durationDays!: number;
 }
 
 // ─── Notifications ───────────────────────────────────
@@ -195,15 +195,15 @@ export class ApprovePaymentTransactionDto {
 export class BroadcastNotificationDto {
   @IsString()
   @MinLength(1)
-  title: string;
+  title!: string;
 
   @IsString()
   @MinLength(1)
-  body: string;
+  body!: string;
 
   @IsArray()
   @IsString({ each: true })
-  userIds: string[];
+  userIds!: string[];
 
   @IsOptional()
   @IsString()
@@ -214,7 +214,7 @@ export class BroadcastNotificationDto {
 
 export class CreateAdminEmailDto {
   @IsString()
-  subject: string;
+  subject!: string;
 
   @IsOptional()
   @IsString()
@@ -222,7 +222,7 @@ export class CreateAdminEmailDto {
 
   @IsArray()
   @IsEmail({}, { each: true })
-  recipients: string[];
+  recipients!: string[];
 }
 
 export class UpdateAdminEmailDto {
@@ -251,7 +251,7 @@ export class UpdateAdminEmailDto {
 
 export class CreateInternalWorkerDto {
   @IsString()
-  name: string;
+  name!: string;
 
   @IsOptional()
   @IsEmail()
@@ -262,7 +262,7 @@ export class CreateInternalWorkerDto {
   phone?: string;
 
   @IsString()
-  role: string;
+  role!: string;
 
   @IsOptional()
   @IsString()
@@ -311,23 +311,23 @@ export class UpdateInternalWorkerDto {
 
 export class ChangeInternalWorkerPasswordDto {
   @IsString()
-  currentPassword: string;
+  currentPassword!: string;
 
   @IsString()
   @MinLength(8)
-  newPassword: string;
+  newPassword!: string;
 }
 
 // ─── Company expenses ─────────────────────────────────
 
 export class CreateCompanyExpenseDto {
   @IsString()
-  title: string;
+  title!: string;
 
   @Type(() => Number)
   @IsNumber()
   @Min(0)
-  amount: number;
+  amount!: number;
 
   @IsOptional()
   @IsString()
@@ -360,10 +360,10 @@ export class AdminDateFilterDto {
 
 export class CreateAdminWorkItemDto {
   @IsString()
-  title: string;
+  title!: string;
 
   @IsString()
-  description: string;
+  description!: string;
 
   @IsOptional()
   @IsString()
@@ -438,12 +438,12 @@ export class UpdateAdminWorkItemDto {
 
 export class WorkerWorkItemStatusDto {
   @IsIn(['review'])
-  status: string;
+  status!: string;
 }
 
 // ─── Settings ────────────────────────────────────────
 
 export class UpdateAdminSettingsDto {
   @IsObject()
-  settings: Record<string, any>;
+  settings!: Record<string, any>;
 }

@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 
 import { WorkersService } from '../service/workers.service';
+import { WorkerListQueryDto } from '../dto/create-worker.dto';
 import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 import { BusinessOwnerGuard } from '../../auth/guards/business-owner.guard';
 
@@ -28,19 +29,11 @@ export class WorkersController {
   @Get(':businessId')
   findWorkers(
     @Param('businessId') businessId: string,
-    @Query('page') page?: string,
-    @Query('limit') limit?: string,
-    @Query('search') search?: string,
-    @Query('isActive') isActive?: string,
+    @Query() query: WorkerListQueryDto,
   ) {
     return this.workersService.findWorkers(
       businessId,
-      {
-        page: page ? Number(page) : undefined,
-        limit: limit ? Number(limit) : undefined,
-        search,
-        isActive,
-      },
+      query,
     );
   }
 

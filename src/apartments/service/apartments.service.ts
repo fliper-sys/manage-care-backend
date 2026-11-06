@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '@app/common';
+import { ApartmentBookingsQueryDto } from '../dto/create-apartment.dto';
 
 @Injectable()
 export class ApartmentsService {
@@ -113,11 +114,7 @@ export class ApartmentsService {
    */
   async findBookings(
     businessId: string,
-    options: {
-      apartmentId?: string;
-      unitId?: string;
-      limit?: string | number;
-    },
+    options: ApartmentBookingsQueryDto,
   ) {
     const parsedLimit = Number.parseInt(String(options.limit || 100), 10);
     const limit = Math.min(

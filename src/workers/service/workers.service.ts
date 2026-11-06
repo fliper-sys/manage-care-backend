@@ -8,6 +8,7 @@ import {
 import { PrismaService } from '@app/common';
 import { HospitalityQuotaService } from 'src/hospitality-quota/service/hospitality-quota.service';
 import * as bcrypt from 'bcryptjs';
+import { WorkerListQueryDto } from '../dto/create-worker.dto';
 
 @Injectable()
 export class WorkersService {
@@ -113,12 +114,7 @@ export class WorkersService {
    */
   async findWorkers(
     businessId: string,
-    options: {
-      page?: number;
-      limit?: number;
-      search?: string;
-      isActive?: string;
-    },
+    options: WorkerListQueryDto,
   ) {
     const page = Math.max(1, Number(options.page) || 1);
     const limit = Math.min(
