@@ -9,6 +9,8 @@ import {
 } from '@nestjs/common';
 
 import { PharmacyService } from '../service/pharmacy.service';
+import { CreatePatientsDto, CreateTreatmentsDto } from '../dto/create-pharmacy.dto';
+import { UpdatePatientsDto, UpdateTreatmentsDto } from '../dto/update-pharmacy.dto';
 
 @Controller('pharmacy')
 export class PharmacyController {
@@ -44,11 +46,11 @@ export class PharmacyController {
   @Post(':businessId/patients')
   createPatient(
     @Param('businessId') businessId: string,
-    @Body() body: any,
+    @Body() createPatientDto: CreatePatientsDto,
   ) {
     return this.pharmacyService.createPatient(
       businessId,
-      body,
+      createPatientDto,
     );
   }
 
@@ -57,12 +59,12 @@ export class PharmacyController {
   updatePatient(
     @Param('businessId') businessId: string,
     @Param('id') id: string,
-    @Body() body: any,
+    @Body() updatePatientsDto: UpdatePatientsDto,
   ) {
     return this.pharmacyService.updatePatient(
       businessId,
       id,
-      body,
+      updatePatientsDto,
     );
   }
 
@@ -120,11 +122,11 @@ export class PharmacyController {
   @Post(':businessId/treatments')
   createTreatment(
     @Param('businessId') businessId: string,
-    @Body() body: any,
+    @Body() createTreatmentsDto: CreateTreatmentsDto,
   ) {
     return this.pharmacyService.createTreatment(
       businessId,
-      body,
+      createTreatmentsDto,
     );
   }
 
@@ -133,12 +135,12 @@ export class PharmacyController {
   updateTreatment(
     @Param('businessId') businessId: string,
     @Param('id') id: string,
-    @Body() body: any,
+    @Body() updateTreatmentsDto: UpdateTreatmentsDto,
   ) {
     return this.pharmacyService.updateTreatment(
       businessId,
       id,
-      body,
+      updateTreatmentsDto,
     );
   }
 

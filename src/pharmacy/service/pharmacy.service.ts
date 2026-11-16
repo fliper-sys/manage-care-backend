@@ -8,6 +8,8 @@ import {
 
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@app/common';
+import { CreatePatientsDto, CreatePharmacyAuditLogDto } from '../dto/create-pharmacy.dto';
+import { UpdatePatientsDto, UpdateTreatmentsDto } from '../dto/update-pharmacy.dto';
 
 @Injectable()
 export class PharmacyService {
@@ -56,7 +58,7 @@ export class PharmacyService {
     return { data };
   }
 
-  async createPatient(businessId: string, body: any) {
+  async createPatient(businessId: string, createPatientsDto: CreatePatientsDto) {
     const {
       id,
       name,
@@ -67,7 +69,7 @@ export class PharmacyService {
       allergies,
       blood_type,
       additional_notes,
-    } = body;
+    } = createPatientsDto;
 
     if (!name) {
       throw new BadRequestException('Name is required');
@@ -124,7 +126,7 @@ export class PharmacyService {
   async updatePatient(
     businessId: string,
     id: string,
-    body: any,
+    updatePatientsDto: UpdatePatientsDto,
   ) {
     const allowedFields = [
       'name',
@@ -140,9 +142,9 @@ export class PharmacyService {
     const updates: Prisma.Sql[] = [];
 
     for (const field of allowedFields) {
-      if (body[field] !== undefined) {
+      if (updatePatientsDto[field] !== undefined) {
         updates.push(
-          Prisma.sql`${Prisma.raw(`"${field}"`)} = ${body[field]}`,
+          Prisma.sql`${Prisma.raw(`"${field}"`)} = ${updatePatientsDto[field]}`,
         );
       }
     }
@@ -410,7 +412,7 @@ export class PharmacyService {
   async updateTreatment(
     businessId: string,
     id: string,
-    body: any,
+    updateTreatmentsDto: UpdateTreatmentsDto,
   ) {
     const allowedFields = [
       'patient_id',
@@ -432,8 +434,8 @@ export class PharmacyService {
     const updates: Prisma.Sql[] = [];
 
     for (const field of allowedFields) {
-      if (body[field] !== undefined) {
-        const value = body[field];
+      if (updateTreatmentsDto[field] !== undefined) {
+        const value = updateTreatmentsDto[field];
 
         if (jsonFields.includes(field)) {
           updates.push(
@@ -482,9 +484,9 @@ export class PharmacyService {
 
   async createAuditLog(
     businessId: string,
-    body: any,
+    body: CreatePharmacyAuditLogDto,
   ) {
-    const { action, actor_id, ...details } = body || {};
+    const { action, actor_id, details } = body || {};
 
     const result = await this.prisma.$queryRaw<any[]>`
       INSERT INTO pharmacy_audit_log (
