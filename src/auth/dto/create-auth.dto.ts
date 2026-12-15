@@ -24,6 +24,18 @@ export class LoginAuthDto {
   password!: string;
 }
 
+export class RefreshTokenDto {
+  @IsString()
+  @IsNotEmpty()
+  refresh_token!: string;
+}
+
+export class LogoutDto {
+  @IsOptional()
+  @IsString()
+  refresh_token?: string;
+}
+
 export class SignUpDto {
   @IsEmail()
   @IsNotEmpty()
