@@ -22,7 +22,7 @@ interface AuthenticatedRequest extends Request {
   };
 }
 
-@Controller()
+@Controller('payments')
 export class PaymentController {
   constructor(
     private readonly paymentService: PaymentService,

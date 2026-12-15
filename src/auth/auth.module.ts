@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { APP_GUARD } from '@nestjs/core';
 import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from '@app/common/database-module/PrismaModule/prisma.module';
 import { AuthService } from './service/auth.service';
@@ -32,6 +33,8 @@ import { PlatformAdminGuard } from './guards/platform-admin.guard';
   providers: [
     AuthService,
     JwtAuthGuard,
+    // Every route requires a valid bearer token unless it is marked @Public().
+    { provide: APP_GUARD, useClass: JwtAuthGuard },
     BusinessMembershipGuard,
     BusinessPermissionGuard,
     BusinessOwnerGuard,

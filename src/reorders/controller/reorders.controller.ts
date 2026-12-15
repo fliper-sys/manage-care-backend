@@ -7,11 +7,14 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 
+import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 import { ReordersService } from '../service/reorders.service';
 
 @Controller('reorders')
+@UseGuards(BusinessMembershipGuard)
 export class ReordersController {
   constructor(
     private readonly reordersService: ReordersService,

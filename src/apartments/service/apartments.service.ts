@@ -42,7 +42,7 @@ export class ApartmentsService {
   }
 
   /**
-   * GET /api/apartment/:businessId
+   * GET /api/apartments/:businessId
    * List apartments belonging to a business.
    */
   async findApartments(businessId: string) {
@@ -55,7 +55,7 @@ export class ApartmentsService {
   }
 
   /**
-   * POST /api/apartment/:businessId
+   * POST /api/apartments/:businessId
    * Create an apartment.
    */
   async createApartment(businessId: string, body: any) {
@@ -78,7 +78,7 @@ export class ApartmentsService {
   }
 
   /**
-   * GET /api/apartment/:businessId/availability
+   * GET /api/apartments/:businessId/availability
    * Check whether a unit is available for the requested dates.
    */
   async checkAvailability(
@@ -109,7 +109,7 @@ export class ApartmentsService {
   }
 
   /**
-   * GET /api/apartment/:businessId/bookings
+   * GET /api/apartments/:businessId/bookings
    * List bookings, optionally filtered by apartment or unit.
    */
   async findBookings(
@@ -142,7 +142,7 @@ export class ApartmentsService {
   }
 
   /**
-   * POST /api/apartment/:businessId/bookings
+   * POST /api/apartments/:businessId/bookings
    * Create a booking after checking date conflicts.
    */
   async createBooking(businessId: string, body: any) {
@@ -224,7 +224,7 @@ export class ApartmentsService {
   }
 
   /**
-   * GET /api/apartment/:businessId/bookings/:id
+   * GET /api/apartments/:businessId/bookings/:id
    * Get a single booking.
    */
   async findBooking(businessId: string, id: string) {
@@ -243,7 +243,7 @@ export class ApartmentsService {
   }
 
   /**
-   * PATCH /api/apartment/:businessId/bookings/:id
+   * PATCH /api/apartments/:businessId/bookings/:id
    * Update booking status and payment/reminder information.
    */
   async updateBooking(
@@ -314,7 +314,7 @@ export class ApartmentsService {
   }
 
   /**
-   * GET /api/apartment/:businessId/bookings/:id/payments
+   * GET /api/apartments/:businessId/bookings/:id/payments
    * List payments for a booking.
    */
   async findBookingPayments(businessId: string, bookingId: string) {
@@ -331,7 +331,7 @@ export class ApartmentsService {
   }
 
   /**
-   * POST /api/apartment/:businessId/bookings/:id/payments
+   * POST /api/apartments/:businessId/bookings/:id/payments
    * Record a booking payment.
    */
   async createBookingPayment(
@@ -358,7 +358,7 @@ export class ApartmentsService {
   }
 
   /**
-   * GET /api/apartment/:businessId/:apartmentId/units
+   * GET /api/apartments/:businessId/:apartmentId/units
    * List units belonging to an apartment.
    */
   async findUnits(businessId: string, apartmentId: string) {
@@ -374,7 +374,7 @@ export class ApartmentsService {
   }
 
   /**
-   * POST /api/apartment/:businessId/:apartmentId/units
+   * POST /api/apartments/:businessId/:apartmentId/units
    * Create an apartment unit.
    */
   async createUnit(
@@ -406,7 +406,7 @@ export class ApartmentsService {
   }
 
   /**
-   * PATCH /api/apartment/:businessId/:apartmentId/units/:unitId
+   * PATCH /api/apartments/:businessId/:apartmentId/units/:unitId
    * Update an apartment unit.
    */
   async updateUnit(
@@ -476,7 +476,7 @@ export class ApartmentsService {
   }
 
   /**
-   * DELETE /api/apartment/:businessId/:apartmentId/units/:unitId
+   * DELETE /api/apartments/:businessId/:apartmentId/units/:unitId
    */
   async deleteUnit(
     businessId: string,
@@ -502,7 +502,7 @@ export class ApartmentsService {
   }
 
   /**
-   * PATCH /api/apartment/:businessId/:apartmentId
+   * PATCH /api/apartments/:businessId/:apartmentId
    * Update apartment details.
    */
   async updateApartment(
@@ -568,7 +568,7 @@ export class ApartmentsService {
   }
 
   /**
-   * DELETE /api/apartment/:businessId/:apartmentId
+   * DELETE /api/apartments/:businessId/:apartmentId
    */
   async deleteApartment(
     businessId: string,

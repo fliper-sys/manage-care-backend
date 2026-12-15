@@ -9,8 +9,10 @@ import {
   Post,
   Put,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 
+import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 import { InventoryService } from '../service/inventory.service';
 import {
   InventoryHistoryQueryDto,
@@ -20,6 +22,7 @@ import {
 } from '../dto/create-inventory.dto';
 
 @Controller('inventory')
+@UseGuards(BusinessMembershipGuard)
 export class InventoryController {
   constructor(
     private readonly inventoryService: InventoryService,
