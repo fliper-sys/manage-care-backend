@@ -1,0 +1,151 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-argument */
+import { NotFoundException } from '@nestjs/common';
+import { BusinessesService } from './businesses.service';
+
+jest.mock('@app/common', () => ({ PrismaService: class PrismaService {} }));
+
+describe('BusinessesService', () => {
+  let service: BusinessesService;
+  let prisma: any;
+  let tx: any;
+
+  beforeEach(() => {
+    tx = {
+      businesses: {
+        create: jest.fn().mockResolvedValue({ id: 'biz-id', name: 'Shop' }),
+      },
+      business_members: { create: jest.fn() },
+      profiles: { updateMany: jest.fn() },
+    };
+    prisma = {
+      businesses: { findMany: jest.fn(), findFirst: jest.fn() },
+      business_members: { createMany: jest.fn() },
+      workers: { findFirst: jest.fn() },
+      $transaction: jest.fn((fn: (t: unknown) => unknown) => fn(tx)),
+    };
+    service = new BusinessesService(prisma);
+  });
+
+  it('creates a free-plan business owned by the caller and links the owner', async () => {
+    await service.create('user-id', { name: '  Shop  ' });
+
+    const data = tx.businesses.create.mock.calls[0][0].data;
+    expect(data).toMatchObject({
+      name: 'Shop',
+      owner_id: 'user-id',
+      subscription_tier: 'free',
+      subscription_plan: 'free',
+      currency: 'NGN',
+    });
+    expect(tx.business_members.create).toHaveBeenCalledWith({
+      data: {
+        user_id: 'user-id',
+        business_id: 'biz-id',
+        role: 'owner',
+        is_owner: true,
+        is_active: true,
+      },
+    });
+    expect(tx.profiles.updateMany).toHaveBeenCalledWith({
+      where: { id: 'user-id', current_business_id: null },
+      data: expect.objectContaining({ current_business_id: 'biz-id' }),
+    });
+  });
+
+  it('ignores client-supplied id, owner and subscription fields', async () => {
+    await service.create('user-id', {
+      name: 'Shop',
+      id: 'someone-elses-business',
+      owner_id: 'attacker',
+      subscription_tier: 'premium',
+    } as never);
+
+    const data = tx.businesses.create.mock.calls[0][0].data;
+    expect(data.id).toBeUndefined();
+    expect(data.owner_id).toBe('user-id');
+    expect(data.subscription_tier).toBe('free');
+  });
+
+  it('lists only active, non-deleted businesses the user owns or belongs to', async () => {
+    await service.listForUser('user-id');
+
+    const where = prisma.businesses.findMany.mock.calls[0][0].where;
+    expect(where).toMatchObject({ is_active: true, is_deleted: false });
+    expect(JSON.stringify(where.OR)).toContain('user-id');
+  });
+
+  it('throws when the business does not exist', async () => {
+    prisma.businesses.findFirst.mockResolvedValue(null);
+    await expect(service.findOne('missing')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
+  describe('resolveSession', () => {
+    it('returns the owner membership and repairs a missing membership row', async () => {
+      prisma.businesses.findFirst.mockResolvedValue({
+        id: 'biz-id',
+        name: 'Shop',
+        business_members: [],
+      });
+
+      const result = await service.resolveSession('user-id');
+
+      expect(result.membership).toMatchObject({
+        business_id: 'biz-id',
+        role: 'owner',
+        is_owner: true,
+      });
+      expect(result.business).toEqual({ id: 'biz-id', name: 'Shop' });
+      expect(
+        prisma.business_members.createMany.mock.calls[0][0].skipDuplicates,
+      ).toBe(true);
+    });
+
+    it('does not touch memberships that already exist', async () => {
+      prisma.businesses.findFirst.mockResolvedValue({
+        id: 'biz-id',
+        business_members: [{ permissions: { a: 1 }, store_id: 's1' }],
+      });
+
+      const result = await service.resolveSession('user-id');
+
+      expect(result.membership).toMatchObject({
+        permissions: { a: 1 },
+        store_id: 's1',
+      });
+      expect(prisma.business_members.createMany).not.toHaveBeenCalled();
+    });
+
+    it('falls back to a worker account', async () => {
+      prisma.businesses.findFirst.mockResolvedValue(null);
+      prisma.workers.findFirst.mockResolvedValue({
+        business_id: 'biz-id',
+        role: 'cashier',
+        permissions: null,
+        store_id: 's1',
+        is_active: null,
+        businesses: { id: 'biz-id' },
+      });
+
+      const result = await service.resolveSession('worker-id');
+
+      expect(result.membership).toEqual({
+        business_id: 'biz-id',
+        role: 'cashier',
+        permissions: {},
+        store_id: 's1',
+        is_active: true,
+        is_owner: false,
+      });
+    });
+
+    it('throws when the user has no business at all', async () => {
+      prisma.businesses.findFirst.mockResolvedValue(null);
+      prisma.workers.findFirst.mockResolvedValue(null);
+      await expect(service.resolveSession('nobody')).rejects.toBeInstanceOf(
+        NotFoundException,
+      );
+    });
+  });
+});

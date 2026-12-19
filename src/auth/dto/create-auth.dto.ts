@@ -1,4 +1,10 @@
-import { IsEmail, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
 
 export class CreateAuthDto {
   @IsEmail()
@@ -44,4 +50,30 @@ export class SignUpDto {
   @IsString()
   @IsNotEmpty()
   password!: string;
+}
+
+export class RequestPasswordResetDto {
+  @IsEmail()
+  @IsNotEmpty()
+  email!: string;
+}
+
+export class ConfirmPasswordResetDto {
+  @IsString()
+  @IsNotEmpty()
+  token!: string;
+
+  @IsString()
+  @MinLength(8)
+  new_password!: string;
+}
+
+export class ChangePasswordDto {
+  @IsString()
+  @IsNotEmpty()
+  current_password!: string;
+
+  @IsString()
+  @MinLength(8)
+  new_password!: string;
 }

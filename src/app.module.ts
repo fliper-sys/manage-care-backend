@@ -26,11 +26,13 @@ import { UploadModule } from './upload/upload.module';
 import { AdministrativeModule } from './administrative/administrative.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { HospitalityQuotaModule } from './hospitality-quota/hospitality-quota.module';
+import { BusinessesModule } from './businesses/businesses.module';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     AuthModule,
+    BusinessesModule,
     InventoryModule,
     StoresModule,
     SalesModule,

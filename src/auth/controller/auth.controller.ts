@@ -1,11 +1,15 @@
-import { Body, Controller, Get, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
 import type { Request } from 'express';
 import { AuthService } from '../service/auth.service';
+import { PasswordResetService } from '../service/password-reset.service';
 import {
+  ChangePasswordDto,
+  ConfirmPasswordResetDto,
   CreateAuthDto,
   LoginAuthDto,
   LogoutDto,
   RefreshTokenDto,
+  RequestPasswordResetDto,
 } from '../dto/create-auth.dto';
 import { Public } from '../decorators/public.decorator';
 import { AuthTokenPayload } from '../interfaces/auth-token-payload.interface';
@@ -14,7 +18,10 @@ type AuthenticatedRequest = Request & { user: AuthTokenPayload };
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly passwordResetService: PasswordResetService,
+  ) {}
 
   @Public()
   @Post('signup')
@@ -51,5 +58,35 @@ export class AuthController {
   @Post('logout')
   logout(@Req() req: AuthenticatedRequest, @Body() logoutDto: LogoutDto) {
     return this.authService.logout(req.user.id, logoutDto.refresh_token);
+  }
+
+  @Public()
+  @HttpCode(200)
+  @Post('password-reset/request')
+  requestPasswordReset(@Body() dto: RequestPasswordResetDto) {
+    return this.passwordResetService.request(dto.email);
+  }
+
+  @Public()
+  @HttpCode(200)
+  @Post('password-reset/confirm')
+  async confirmPasswordReset(@Body() dto: ConfirmPasswordResetDto) {
+    await this.passwordResetService.confirm(dto.token, dto.new_password);
+    return { message: 'Password updated. Please sign in.' };
+  }
+
+  // Protected by the global JwtAuthGuard.
+  @HttpCode(200)
+  @Post('change-password')
+  async changePassword(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    await this.passwordResetService.changePassword(
+      req.user.id,
+      dto.current_password,
+      dto.new_password,
+    );
+    return { message: 'Password updated. Please sign in again.' };
   }
 }
