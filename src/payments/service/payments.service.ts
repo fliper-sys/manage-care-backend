@@ -2,6 +2,7 @@
 import {
   BadGatewayException,
   BadRequestException,
+  ForbiddenException,
   Injectable,
   ServiceUnavailableException,
 } from '@nestjs/common';
@@ -231,7 +232,27 @@ export class PaymentService {
     };
   }
 
-  async createTransaction(dto: CreatePaymentTransactionDto) {
+  async createTransaction(
+    dto: CreatePaymentTransactionDto,
+    authenticatedUserId?: string,
+  ) {
+    // Only an owner of the business may record a payment against it;
+    // otherwise any logged-in user could forge "completed" payments.
+    if (!authenticatedUserId || !dto.businessId) {
+      throw new ForbiddenException({
+        error: 'A business you own is required to record a payment',
+      });
+    }
+    const owned = await this.prisma.businesses.findFirst({
+      where: { id: dto.businessId, owner_id: authenticatedUserId },
+      select: { id: true },
+    });
+    if (!owned) {
+      throw new ForbiddenException({
+        error: 'Only the business owner can record a payment',
+      });
+    }
+
     const {
       transactionId,
       businessId,

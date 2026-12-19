@@ -40,8 +40,9 @@ export class PaymentController {
   @Post('transactions')
   async createTransaction(
     @Body() dto: CreatePaymentTransactionDto,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return this.paymentService.createTransaction(dto);
+    return this.paymentService.createTransaction(dto, req.user?.id);
   }
 
   @Post('kora/verify')

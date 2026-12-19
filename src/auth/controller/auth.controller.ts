@@ -1,4 +1,5 @@
 import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { AuthService } from '../service/auth.service';
 import { PasswordResetService } from '../service/password-reset.service';
@@ -24,18 +25,21 @@ export class AuthController {
   ) {}
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('signup')
   signup(@Body() createAuthDto: CreateAuthDto) {
     return this.authService.register(createAuthDto);
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('register')
   register(@Body() createAuthDto: CreateAuthDto) {
     return this.authService.register(createAuthDto);
   }
 
   @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('login')
   login(@Body() loginAuthDto: LoginAuthDto) {
     return this.authService.login(loginAuthDto);
@@ -62,6 +66,7 @@ export class AuthController {
 
   @Public()
   @HttpCode(200)
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('password-reset/request')
   requestPasswordReset(@Body() dto: RequestPasswordResetDto) {
     return this.passwordResetService.request(dto.email);
@@ -69,6 +74,7 @@ export class AuthController {
 
   @Public()
   @HttpCode(200)
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('password-reset/confirm')
   async confirmPasswordReset(@Body() dto: ConfirmPasswordResetDto) {
     await this.passwordResetService.confirm(dto.token, dto.new_password);

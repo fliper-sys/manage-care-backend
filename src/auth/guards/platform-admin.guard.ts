@@ -11,10 +11,12 @@ export class PlatformAdminGuard implements CanActivate {
     const request = context.switchToHttp().getRequest();
     const email = String(request.user?.email || '').toLowerCase();
 
+    // No fallback address: registration is open, so a hardcoded default
+    // would let anyone claim platform admin by registering that email.
     const configured =
       process.env.PLATFORM_ADMIN_EMAILS ||
       process.env.PLATFORM_ADMIN_EMAIL ||
-      'MCadmin@mc.c';
+      '';
 
     const allowedEmails = configured
       .split(',')
