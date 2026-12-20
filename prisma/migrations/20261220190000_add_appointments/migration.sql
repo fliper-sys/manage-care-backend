@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS "appointment_services" (
   "is_active" BOOLEAN NOT NULL DEFAULT true,
   "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
   "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
+  "legacy_firestore_id" TEXT,
   CONSTRAINT "appointment_services_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "appointment_services_business_id_fkey" FOREIGN KEY ("business_id") REFERENCES "businesses"("id") ON DELETE CASCADE ON UPDATE NO ACTION
 );
@@ -28,6 +29,7 @@ CREATE TABLE IF NOT EXISTS "appointment_staff" (
   "is_active" BOOLEAN NOT NULL DEFAULT true,
   "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
   "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
+  "legacy_firestore_id" TEXT,
   CONSTRAINT "appointment_staff_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "appointment_staff_business_id_fkey" FOREIGN KEY ("business_id") REFERENCES "businesses"("id") ON DELETE CASCADE ON UPDATE NO ACTION
 );
@@ -54,6 +56,7 @@ CREATE TABLE IF NOT EXISTS "appointments" (
   "created_by" UUID,
   "created_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
   "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT now(),
+  "legacy_firestore_id" TEXT,
   CONSTRAINT "appointments_pkey" PRIMARY KEY ("id"),
   CONSTRAINT "appointments_business_id_fkey" FOREIGN KEY ("business_id") REFERENCES "businesses"("id") ON DELETE CASCADE ON UPDATE NO ACTION,
   CONSTRAINT "appointments_service_id_fkey" FOREIGN KEY ("service_id") REFERENCES "appointment_services"("id") ON DELETE SET NULL ON UPDATE NO ACTION,
@@ -61,3 +64,6 @@ CREATE TABLE IF NOT EXISTS "appointments" (
 );
 CREATE INDEX IF NOT EXISTS "idx_appointments_business_time" ON "appointments"("business_id", "appointment_time");
 CREATE INDEX IF NOT EXISTS "idx_appointments_staff_time" ON "appointments"("staff_id", "appointment_time");
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_appointment_services_legacy_firestore_id" ON "appointment_services"("business_id", "legacy_firestore_id") WHERE "legacy_firestore_id" IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_appointment_staff_legacy_firestore_id" ON "appointment_staff"("business_id", "legacy_firestore_id") WHERE "legacy_firestore_id" IS NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS "idx_appointments_legacy_firestore_id" ON "appointments"("business_id", "legacy_firestore_id") WHERE "legacy_firestore_id" IS NOT NULL;

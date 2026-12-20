@@ -2294,7 +2294,10 @@ model appointment_services {
   businesses       businesses     @relation(fields: [business_id], references: [id], onDelete: Cascade)
   appointments     appointments[]
 
+  legacy_firestore_id String?
+
   @@index([business_id], map: "idx_appointment_services_business")
+  @@unique([business_id, legacy_firestore_id], map: "idx_appointment_services_legacy_firestore_id", where: raw("(legacy_firestore_id IS NOT NULL)"))
 }
 
 /// Stylists and barbers.
@@ -2314,7 +2317,10 @@ model appointment_staff {
   businesses            businesses     @relation(fields: [business_id], references: [id], onDelete: Cascade)
   appointments          appointments[]
 
+  legacy_firestore_id String?
+
   @@index([business_id], map: "idx_appointment_staff_business")
+  @@unique([business_id, legacy_firestore_id], map: "idx_appointment_staff_legacy_firestore_id", where: raw("(legacy_firestore_id IS NOT NULL)"))
 }
 
 model appointments {
@@ -2342,6 +2348,9 @@ model appointments {
   service          appointment_services? @relation(fields: [service_id], references: [id], onDelete: SetNull)
   staff            appointment_staff?    @relation(fields: [staff_id], references: [id], onDelete: SetNull)
 
+  legacy_firestore_id String?
+
   @@index([business_id, appointment_time], map: "idx_appointments_business_time")
+  @@unique([business_id, legacy_firestore_id], map: "idx_appointments_legacy_firestore_id", where: raw("(legacy_firestore_id IS NOT NULL)"))
   @@index([staff_id, appointment_time], map: "idx_appointments_staff_time")
 }
