@@ -29,6 +29,7 @@ import { UploadModule } from './upload/upload.module';
 import { AdministrativeModule } from './administrative/administrative.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { HospitalityQuotaModule } from './hospitality-quota/hospitality-quota.module';
+import { AppointmentsModule } from './appointments/appointments.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { BusinessesModule } from './businesses/businesses.module';
 
@@ -40,6 +41,7 @@ import { BusinessesModule } from './businesses/businesses.module';
     AuthModule,
     BusinessesModule,
     NotificationsModule,
+    AppointmentsModule,
     InventoryModule,
     StoresModule,
     SalesModule,
