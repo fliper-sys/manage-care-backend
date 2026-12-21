@@ -460,9 +460,11 @@ model device_tokens {
   device_name String?   @db.VarChar(255)
   last_seen   DateTime? @default(now()) @db.Timestamptz(6)
   created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  fcm_token   String?
   profiles    profiles  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([user_id], map: "idx_device_tokens_user_id")
+  @@index([fcm_token], map: "idx_device_tokens_fcm_token")
 }
 
 model devices {
@@ -1124,6 +1126,7 @@ model profiles {
   password_hash                                            String?
   is_active                                                Boolean?                    @default(true)
   is_deleted                                               Boolean?                    @default(false)
+  push_enabled                                             Boolean?                    @default(true)
   deleted_at                                               DateTime?                   @db.Timestamptz(6)
   deletion_reason                                          String?
   updated_at                                               DateTime?                   @default(now()) @db.Timestamptz(6)

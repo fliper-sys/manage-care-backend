@@ -1,12 +1,4 @@
-import {
-  Controller,
-  Get,
-  Post,
-  Param,
-  Query,
-  Body,
-  Req,
-} from '@nestjs/common';
+import { Controller, Get, Post, Param, Query, Body, Req } from '@nestjs/common';
 
 import { SubscriptionsService } from '../service/subscriptions.service';
 
@@ -16,9 +8,7 @@ import { SubscriptionActionDto } from '../dto/create-subscription.dto';
 
 @Controller('subscriptions')
 export class SubscriptionsController {
-  constructor(
-    private readonly subscriptionsService: SubscriptionsService,
-  ) {}
+  constructor(private readonly subscriptionsService: SubscriptionsService) {}
 
   // --------------------------------------------------
   // GET BUSINESS SUBSCRIPTION
@@ -42,14 +32,8 @@ export class SubscriptionsController {
   // --------------------------------------------------
 
   @Get('user/:userId')
-  async getUserSubscription(
-    @Req() req: any,
-    @Param('userId') userId: string,
-  ) {
-    return this.subscriptionsService.getUserSubscription(
-      req.user.id,
-      userId,
-    );
+  async getUserSubscription(@Req() req: any, @Param('userId') userId: string) {
+    return this.subscriptionsService.getUserSubscription(req.user.id, userId);
   }
 
   // --------------------------------------------------
@@ -62,10 +46,7 @@ export class SubscriptionsController {
     @Req() req: any,
     @Body() dto: ActivateSubscriptionDto,
   ) {
-    return this.subscriptionsService.activateSubscription(
-      req.user.id,
-      dto,
-    );
+    return this.subscriptionsService.activateSubscription(req.user.id, dto);
   }
 
   // --------------------------------------------------
@@ -96,10 +77,7 @@ export class SubscriptionsController {
     @Req() req: any,
     @Body() dto: SubscriptionActionDto,
   ) {
-    return this.subscriptionsService.expireSubscription(
-      req.user.id,
-      dto,
-    );
+    return this.subscriptionsService.expireSubscription(req.user.id, dto);
   }
 
   // --------------------------------------------------
@@ -112,10 +90,7 @@ export class SubscriptionsController {
     @Req() req: any,
     @Body() dto: SubscriptionActionDto,
   ) {
-    return this.subscriptionsService.cancelSubscription(
-      req.user.id,
-      dto,
-    );
+    return this.subscriptionsService.cancelSubscription(req.user.id, dto);
   }
 
   // --------------------------------------------------
@@ -128,10 +103,7 @@ export class SubscriptionsController {
     @Req() req: any,
     @Body() dto: SubscriptionActionDto,
   ) {
-    return this.subscriptionsService.validateSubscription(
-      req.user.id,
-      dto,
-    );
+    return this.subscriptionsService.validateSubscription(req.user.id, dto);
   }
 
   // --------------------------------------------------

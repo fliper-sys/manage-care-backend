@@ -4,11 +4,13 @@ import { SubscriptionsController } from './controller/subscriptions.controller';
 import { SubscriptionsService } from './service/subscriptions.service';
 
 import { PrismaModule } from '@app/common';
+import { NotificationsModule } from '../notifications/notifications.module';
+import { SubscriptionRemindersService } from './service/subscription-reminders.service';
 
 @Module({
-  imports: [PrismaModule],
+  imports: [PrismaModule, NotificationsModule],
   controllers: [SubscriptionsController],
-  providers: [SubscriptionsService],
+  providers: [SubscriptionsService, SubscriptionRemindersService],
   exports: [SubscriptionsService],
 })
 export class SubscriptionsModule {}
