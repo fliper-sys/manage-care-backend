@@ -1,26 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { CreateAttendanceDto } from './dto/create-attendance.dto';
-import { UpdateAttendanceDto } from './dto/update-attendance.dto';
+import { PrismaService } from '@app/common';
 
 @Injectable()
 export class AttendanceService {
-  create(createAttendanceDto: CreateAttendanceDto) {
-    return 'This action adds a new attendance';
-  }
+  constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
-    return `This action returns all attendance`;
-  }
-
-  findOne(id: number) {
-    return `This action returns a #${id} attendance`;
-  }
-
-  update(id: number, updateAttendanceDto: UpdateAttendanceDto) {
-    return `This action updates a #${id} attendance`;
-  }
-
-  remove(id: number) {
-    return `This action removes a #${id} attendance`;
+  /** Newest first. limit defaults to 100 and is capped at 500. */
+  async list(businessId: string, limit?: string) {
+    const take = Math.min(Math.max(parseInt(limit ?? '', 10) || 100, 1), 500);
+    return this.prisma.attendance.findMany({
+      where: { business_id: businessId },
+      orderBy: { timestamp: 'desc' },
+      take,
+    });
   }
 }
