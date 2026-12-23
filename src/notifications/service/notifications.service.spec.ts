@@ -18,6 +18,7 @@ jest.mock('@prisma/client', () => ({
 describe('NotificationsService', () => {
   let service: NotificationsService;
   let prisma: any;
+  let push: any;
 
   beforeEach(() => {
     prisma = {
@@ -38,7 +39,8 @@ describe('NotificationsService', () => {
       business_members: { findFirst: jest.fn() },
       businesses: { findFirst: jest.fn() },
     };
-    service = new NotificationsService(prisma);
+    push = { pushToUsers: jest.fn().mockResolvedValue({ sent: 1 }) };
+    service = new NotificationsService(prisma, push);
   });
 
   it('only lets a user notify themself without a business, and returns a numeric id', async () => {
@@ -104,5 +106,29 @@ describe('NotificationsService', () => {
     );
     const res = await service.registerDevice('worker', { device_id: 'd' });
     expect(res).toMatchObject({ registered: false });
+  });
+
+  it('pushes the notification to the recipient and reports the count', async () => {
+    const res = await service.send('me', { title: 't', body: 'b' } as any);
+    expect(push.pushToUsers).toHaveBeenCalledWith(
+      ['me'],
+      expect.objectContaining({ title: 't', body: 'b' }),
+    );
+    expect(res.push_sent).toBe(1);
+  });
+
+  it('stores the FCM token when a device registers', async () => {
+    prisma.device_tokens.upsert.mockResolvedValue({});
+    await service.registerDevice('me', { device_id: 'd', fcm_token: 'tok' });
+    const args = prisma.device_tokens.upsert.mock.calls[0][0];
+    expect(args.create.fcm_token).toBe('tok');
+    expect(args.update.fcm_token).toBe('tok');
+  });
+
+  it('notifyUser never throws even if storing fails', async () => {
+    prisma.notifications.create.mockRejectedValue(new Error('db down'));
+    await expect(
+      service.notifyUser('u', { title: 't', body: 'b', type: 'x' }),
+    ).resolves.toBeUndefined();
   });
 });

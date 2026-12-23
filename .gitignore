@@ -56,3 +56,7 @@ pids
 report.[0-9]*.[0-9]*.[0-9]*.[0-9]*.json
 
 /generated/prisma
+
+# Firebase service accounts must never be committed
+*service-account*.json
+firebase-adminsdk*.json

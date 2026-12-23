@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@app/common';
+import { PushService } from './push.service';
 import {
   RegisterDeviceDto,
   SendNotificationDto,
@@ -17,7 +18,10 @@ const out = <T extends Row>(n: T) => ({ ...n, id: Number(n.id) });
 
 @Injectable()
 export class NotificationsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly push: PushService,
+  ) {}
 
   // ── Devices ────────────────────────────────────────────
 
@@ -32,11 +36,13 @@ export class NotificationsService {
           platform: dto.platform ?? 'mobile',
           device_name: dto.device_name ?? null,
           last_seen: new Date(),
+          fcm_token: dto.fcm_token ?? null,
         },
         update: {
           user_id: userId,
           ...(dto.platform ? { platform: dto.platform } : {}),
           ...(dto.device_name ? { device_name: dto.device_name } : {}),
+          ...(dto.fcm_token ? { fcm_token: dto.fcm_token } : {}),
           last_seen: new Date(),
         },
       });
@@ -123,11 +129,54 @@ export class NotificationsService {
       where: { user_id: target },
     });
 
+    const pushed = await this.push.pushToUsers([target], {
+      title: dto.title,
+      body: dto.body,
+      data: { type: dto.type ?? 'general', ...(dto.data ?? {}) },
+    });
+
     return {
       message: 'Notification sent',
       notification: out(notification),
       devices_online: devices,
+      push_sent: pushed.sent,
     };
+  }
+
+  /**
+   * Server-side notification for a user (no membership check: callers are
+   * trusted code such as payments or scheduled jobs). Stores the record and
+   * pushes it. Never throws.
+   */
+  async notifyUser(
+    userId: string,
+    n: {
+      title: string;
+      body: string;
+      type: string;
+      businessId?: string | null;
+      data?: Record<string, unknown>;
+    },
+  ) {
+    try {
+      await this.prisma.notifications.create({
+        data: {
+          user_id: userId,
+          business_id: n.businessId ?? null,
+          title: n.title,
+          body: n.body,
+          type: n.type,
+          data: (n.data ?? undefined) as Prisma.InputJsonValue | undefined,
+        },
+      });
+      await this.push.pushToUsers([userId], {
+        title: n.title,
+        body: n.body,
+        data: { type: n.type, ...(n.data ?? {}) },
+      });
+    } catch {
+      // Notifications are best-effort.
+    }
   }
 
   // ── Reading ────────────────────────────────────────────

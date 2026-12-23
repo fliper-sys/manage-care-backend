@@ -1,3 +1,4 @@
+import { ScheduleModule } from '@nestjs/schedule';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
@@ -29,6 +30,7 @@ import { UploadModule } from './upload/upload.module';
 import { AdministrativeModule } from './administrative/administrative.module';
 import { AttendanceModule } from './attendance/attendance.module';
 import { HospitalityQuotaModule } from './hospitality-quota/hospitality-quota.module';
+import { AppointmentsModule } from './appointments/appointments.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { BusinessesModule } from './businesses/businesses.module';
 
@@ -36,10 +38,12 @@ import { BusinessesModule } from './businesses/businesses.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
+    ScheduleModule.forRoot(),
     HealthModule,
     AuthModule,
     BusinessesModule,
     NotificationsModule,
+    AppointmentsModule,
     InventoryModule,
     StoresModule,
     SalesModule,

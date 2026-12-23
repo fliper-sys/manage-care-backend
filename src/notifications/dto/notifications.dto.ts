@@ -21,6 +21,12 @@ export class RegisterDeviceDto {
   @IsString()
   @MaxLength(255)
   device_name?: string;
+
+  /** The device's current Firebase Cloud Messaging token. */
+  @IsOptional()
+  @IsString()
+  @MaxLength(4096)
+  fcm_token?: string;
 }
 
 export class SendNotificationDto {

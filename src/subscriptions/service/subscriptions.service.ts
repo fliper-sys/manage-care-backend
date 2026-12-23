@@ -14,15 +14,9 @@ import { SubscriptionActionDto } from '../dto/create-subscription.dto';
 const GRACE_PERIOD_DAYS = 7;
 
 type QueryClient = {
-  $queryRawUnsafe<T = unknown>(
-    query: string,
-    ...values: any[]
-  ): Promise<T>;
+  $queryRawUnsafe<T = unknown>(query: string, ...values: any[]): Promise<T>;
 
-  $executeRawUnsafe(
-    query: string,
-    ...values: any[]
-  ): Promise<number>;
+  $executeRawUnsafe(query: string, ...values: any[]): Promise<number>;
 };
 
 @Injectable()
@@ -321,16 +315,11 @@ export class SubscriptionsService {
   // GET BUSINESS SUBSCRIPTION
   // --------------------------------------------------
 
-  async getBusinessSubscription(
-    userId: string,
-    businessId: string,
-  ) {
+  async getBusinessSubscription(userId: string, businessId: string) {
     const permitted = await this.hasBusinessAccess(userId, businessId);
 
     if (!permitted) {
-      throw new ForbiddenException(
-        'Not permitted for this business',
-      );
+      throw new ForbiddenException('Not permitted for this business');
     }
 
     const result = await this.prisma.$queryRawUnsafe<any[]>(
@@ -354,9 +343,7 @@ export class SubscriptionsService {
     requestedUserId: string,
   ) {
     if (requestedUserId !== authenticatedUserId) {
-      throw new ForbiddenException(
-        'Cannot read another user subscription',
-      );
+      throw new ForbiddenException('Cannot read another user subscription');
     }
 
     const result = await this.prisma.$queryRawUnsafe<any[]>(
@@ -398,17 +385,13 @@ export class SubscriptionsService {
     } = dto;
 
     if (requestedUserId && requestedUserId !== authenticatedUserId) {
-      throw new ForbiddenException(
-        'Cannot activate another user subscription',
-      );
+      throw new ForbiddenException('Cannot activate another user subscription');
     }
 
     const userId = authenticatedUserId;
 
     if (!planId || !durationDays) {
-      throw new BadRequestException(
-        'planId and durationDays are required',
-      );
+      throw new BadRequestException('planId and durationDays are required');
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -419,7 +402,7 @@ export class SubscriptionsService {
         explicitBusinessId,
         db,
       );
-      if(!businessId && !userId) {
+      if (!businessId && !userId) {
         throw new BadRequestException(
           'Either businessId or userId must be provided',
         );
@@ -427,12 +410,7 @@ export class SubscriptionsService {
 
       if (
         businessId &&
-        !(await this.hasBusinessAccess(
-          userId,
-          businessId,
-          true,
-          db,
-        ))
+        !(await this.hasBusinessAccess(userId, businessId, true, db))
       ) {
         throw new ForbiddenException(
           'Only the business owner can change its subscription',
@@ -469,8 +447,7 @@ export class SubscriptionsService {
             userId,
           );
 
-          existingEnd =
-            profile[0]?.subscription_end_date || null;
+          existingEnd = profile[0]?.subscription_end_date || null;
         }
 
         if (existingEnd && new Date(existingEnd) > now) {
@@ -542,13 +519,7 @@ export class SubscriptionsService {
     businessId: string,
     dto: SyncSubscriptionDto,
   ) {
-    if (
-      !(await this.hasBusinessAccess(
-        userId,
-        businessId,
-        true,
-      ))
-    ) {
+    if (!(await this.hasBusinessAccess(userId, businessId, true))) {
       throw new ForbiddenException(
         'Only the business owner can change its subscription',
       );
@@ -621,13 +592,10 @@ export class SubscriptionsService {
     authenticatedUserId: string,
     dto: SubscriptionActionDto,
   ) {
-    const { userId: requestedUserId, businessId: explicitBusinessId } =
-      dto;
+    const { userId: requestedUserId, businessId: explicitBusinessId } = dto;
 
     if (requestedUserId && requestedUserId !== authenticatedUserId) {
-      throw new ForbiddenException(
-        'Cannot expire another user subscription',
-      );
+      throw new ForbiddenException('Cannot expire another user subscription');
     }
 
     const userId = authenticatedUserId;
@@ -643,12 +611,7 @@ export class SubscriptionsService {
 
       if (
         businessId &&
-        !(await this.hasBusinessAccess(
-          userId,
-          businessId,
-          true,
-          db,
-        ))
+        !(await this.hasBusinessAccess(userId, businessId, true, db))
       ) {
         throw new ForbiddenException(
           'Only the business owner can change its subscription',
@@ -699,13 +662,10 @@ export class SubscriptionsService {
     authenticatedUserId: string,
     dto: SubscriptionActionDto,
   ) {
-    const { userId: requestedUserId, businessId: explicitBusinessId } =
-      dto;
+    const { userId: requestedUserId, businessId: explicitBusinessId } = dto;
 
     if (requestedUserId && requestedUserId !== authenticatedUserId) {
-      throw new ForbiddenException(
-        'Cannot cancel another user subscription',
-      );
+      throw new ForbiddenException('Cannot cancel another user subscription');
     }
 
     const userId = authenticatedUserId;
@@ -721,12 +681,7 @@ export class SubscriptionsService {
 
       if (
         businessId &&
-        !(await this.hasBusinessAccess(
-          userId,
-          businessId,
-          true,
-          db,
-        ))
+        !(await this.hasBusinessAccess(userId, businessId, true, db))
       ) {
         throw new ForbiddenException(
           'Only the business owner can change its subscription',
@@ -777,13 +732,10 @@ export class SubscriptionsService {
     authenticatedUserId: string,
     dto: SubscriptionActionDto,
   ) {
-    const { userId: requestedUserId, businessId: explicitBusinessId } =
-      dto;
+    const { userId: requestedUserId, businessId: explicitBusinessId } = dto;
 
     if (requestedUserId && requestedUserId !== authenticatedUserId) {
-      throw new ForbiddenException(
-        'Cannot validate another user subscription',
-      );
+      throw new ForbiddenException('Cannot validate another user subscription');
     }
 
     const userId = authenticatedUserId;
@@ -810,9 +762,7 @@ export class SubscriptionsService {
         );
 
         if (!permitted) {
-          throw new ForbiddenException(
-            'Not permitted for this business',
-          );
+          throw new ForbiddenException('Not permitted for this business');
         }
 
         const bizResult = await db.$queryRawUnsafe<any[]>(
@@ -907,8 +857,7 @@ export class SubscriptionsService {
 
       const profile = profileResult[0];
 
-      const hasActive =
-        profile.has_active_subscription === true;
+      const hasActive = profile.has_active_subscription === true;
 
       const endDate = profile.subscription_end_date
         ? new Date(profile.subscription_end_date)
@@ -916,11 +865,7 @@ export class SubscriptionsService {
 
       let valid = hasActive;
 
-      if (
-        hasActive &&
-        endDate &&
-        !this.isWithinAccessWindow(endDate, now)
-      ) {
+      if (hasActive && endDate && !this.isWithinAccessWindow(endDate, now)) {
         await db.$executeRawUnsafe(
           `
             UPDATE profiles SET
@@ -955,9 +900,7 @@ export class SubscriptionsService {
     userId?: string,
   ) {
     if (!businessId && !userId) {
-      throw new BadRequestException(
-        'businessId or userId is required',
-      );
+      throw new BadRequestException('businessId or userId is required');
     }
 
     if (userId && userId !== authenticatedUserId) {
@@ -968,14 +911,9 @@ export class SubscriptionsService {
 
     if (
       businessId &&
-      !(await this.hasBusinessAccess(
-        authenticatedUserId,
-        businessId,
-      ))
+      !(await this.hasBusinessAccess(authenticatedUserId, businessId))
     ) {
-      throw new ForbiddenException(
-        'Not permitted for this business',
-      );
+      throw new ForbiddenException('Not permitted for this business');
     }
 
     const reqConditions: string[] = [];
@@ -1044,8 +982,7 @@ export class SubscriptionsService {
 
     const combined = [...requests, ...events].sort(
       (a, b) =>
-        new Date(b.createdAt).getTime() -
-        new Date(a.createdAt).getTime(),
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
     );
 
     return {
@@ -1063,9 +1000,7 @@ export class SubscriptionsService {
     businessId?: string,
   ) {
     if (!userId && !businessId) {
-      throw new BadRequestException(
-        'businessId or userId is required',
-      );
+      throw new BadRequestException('businessId or userId is required');
     }
 
     if (userId && userId !== authenticatedUserId) {
@@ -1076,14 +1011,9 @@ export class SubscriptionsService {
 
     if (
       businessId &&
-      !(await this.hasBusinessAccess(
-        authenticatedUserId,
-        businessId,
-      ))
+      !(await this.hasBusinessAccess(authenticatedUserId, businessId))
     ) {
-      throw new ForbiddenException(
-        'Not permitted for this business',
-      );
+      throw new ForbiddenException('Not permitted for this business');
     }
 
     const conditions: string[] = [];
@@ -1103,11 +1033,7 @@ export class SubscriptionsService {
       `
         SELECT *
         FROM subscription_events
-        ${
-          conditions.length
-            ? `WHERE ${conditions.join(' AND ')}`
-            : ''
-        }
+        ${conditions.length ? `WHERE ${conditions.join(' AND ')}` : ''}
         ORDER BY created_at DESC
         LIMIT 200
       `,

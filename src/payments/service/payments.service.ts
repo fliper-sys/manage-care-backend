@@ -1,4 +1,3 @@
-
 import {
   BadGatewayException,
   BadRequestException,
@@ -9,6 +8,7 @@ import {
 import { randomBytes } from 'node:crypto';
 import { Prisma } from '@prisma/client';
 import { PrismaService } from '@app/common';
+import { NotificationsService } from '../../notifications/service/notifications.service';
 import {
   CreatePaymentTransactionDto,
   InitializeKoraPaymentDto,
@@ -24,7 +24,10 @@ const ALLOWED_CHANNELS = new Set([
 
 @Injectable()
 export class PaymentService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   private getSecret(): string {
     const secret = process.env.KORA_SECRET_KEY;
@@ -40,9 +43,7 @@ export class PaymentService {
 
   private resolveChannels(rawChannels?: string[]): string[] {
     const channels = Array.isArray(rawChannels)
-      ? rawChannels
-          .map((channel) => String(channel).trim())
-          .filter(Boolean)
+      ? rawChannels.map((channel) => String(channel).trim()).filter(Boolean)
       : [];
 
     const filtered = channels.filter((channel) =>
@@ -52,13 +53,8 @@ export class PaymentService {
     return filtered.length > 0 ? filtered : ['bank_transfer'];
   }
 
-  private normalizeReference(
-    rawReference: string,
-    userId?: string,
-  ): string {
-    const cleaned = (rawReference || '')
-      .trim()
-      .replace(/[^a-zA-Z0-9_-]/g, '_');
+  private normalizeReference(rawReference: string, userId?: string): string {
+    const cleaned = (rawReference || '').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
 
     if (cleaned && cleaned.length <= 50) {
       return cleaned;
@@ -73,9 +69,7 @@ export class PaymentService {
         : 'kora';
 
     const uidPart =
-      (userId || 'user')
-        .replace(/[^a-zA-Z0-9]/g, '')
-        .slice(0, 10) || 'user';
+      (userId || 'user').replace(/[^a-zA-Z0-9]/g, '').slice(0, 10) || 'user';
 
     const timePart = Date.now().toString(36);
     const randomPart = randomBytes(5).toString('hex').slice(0, 8);
@@ -83,12 +77,8 @@ export class PaymentService {
     return `${prefix}_${uidPart}_${timePart}${randomPart}`.slice(0, 50);
   }
 
-  private getKoraErrorMessage(
-    payload: any,
-    fallback: string,
-  ): string {
-    const data =
-      payload && typeof payload === 'object' ? payload.data : null;
+  private getKoraErrorMessage(payload: any, fallback: string): string {
+    const data = payload && typeof payload === 'object' ? payload.data : null;
 
     if (data && typeof data === 'object') {
       for (const value of Object.values(data)) {
@@ -140,10 +130,7 @@ export class PaymentService {
 
     const effectiveUserId = authenticatedUserId || userId;
 
-    const reference = this.normalizeReference(
-      rawReference,
-      effectiveUserId,
-    );
+    const reference = this.normalizeReference(rawReference, effectiveUserId);
 
     const channels = this.resolveChannels(rawChannels);
 
@@ -155,8 +142,7 @@ export class PaymentService {
     };
 
     if (recurringEnabled === true) {
-      metadata.recurrenceInterval =
-        recurrenceInterval || 'plan_duration';
+      metadata.recurrenceInterval = recurrenceInterval || 'plan_duration';
     } else {
       metadata.selectedChannels = channels.join(',');
     }
@@ -267,7 +253,7 @@ export class PaymentService {
       processorResponse,
     } = dto;
 
-    return this.prisma.payment_transactions.create({
+    const created = await this.prisma.payment_transactions.create({
       data: {
         business_id: businessId || null,
         business_name: businessName || null,
@@ -279,10 +265,24 @@ export class PaymentService {
         status: status || 'completed',
         business_category: businessCategory || null,
         business_tier: businessTier || null,
-        processor_response: (processorResponse ??
-          {}) as Prisma.InputJsonValue,
+        processor_response: (processorResponse ?? {}) as Prisma.InputJsonValue,
       },
     });
+
+    // Same behaviour as the old onPaymentTransactionCreate Cloud Function:
+    // tell the owner about a successful payment.
+    const finalStatus = (status || 'completed').toLowerCase();
+    if (finalStatus === 'success' || finalStatus === 'completed') {
+      await this.notifications.notifyUser(authenticatedUserId, {
+        title: 'New Transfer Received',
+        body: `₦${Number(amount).toFixed(2)} received (${method ?? 'payment'})`,
+        type: 'payment_received',
+        businessId,
+        data: { transactionId, businessId },
+      });
+    }
+
+    return created;
   }
 
   async verify(dto: VerifyKoraPaymentDto) {
@@ -343,8 +343,7 @@ export class PaymentService {
       success: isSuccessful,
       message: isSuccessful
         ? 'Payment verified successfully'
-        : payload?.message ||
-          'Payment has not been completed successfully',
+        : payload?.message || 'Payment has not been completed successfully',
       reference,
       status: rawStatus || 'unknown',
       paymentMethod: (

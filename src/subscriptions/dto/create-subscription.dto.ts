@@ -82,7 +82,6 @@ export class SyncSubscriptionDto {
   receiptUrl?: string;
 }
 
-
 export class SubscriptionActionDto {
   @IsOptional()
   @IsString()

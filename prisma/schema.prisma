@@ -338,6 +338,9 @@ model businesses {
   business_members                                       business_members[]
   profiles_businesses_owner_idToprofiles                 profiles?                             @relation("businesses_owner_idToprofiles", fields: [owner_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
   customers                                              customers[]
+  appointment_services                                   appointment_services[]
+  appointment_staff                                      appointment_staff[]
+  appointments                                           appointments[]
   devices                                                devices[]
   distributor_sales                                      distributor_sales[]
   distributors                                           distributors[]
@@ -457,9 +460,11 @@ model device_tokens {
   device_name String?   @db.VarChar(255)
   last_seen   DateTime? @default(now()) @db.Timestamptz(6)
   created_at  DateTime? @default(now()) @db.Timestamptz(6)
+  fcm_token   String?
   profiles    profiles  @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([user_id], map: "idx_device_tokens_user_id")
+  @@index([fcm_token], map: "idx_device_tokens_fcm_token")
 }
 
 model devices {
@@ -1121,6 +1126,7 @@ model profiles {
   password_hash                                            String?
   is_active                                                Boolean?                    @default(true)
   is_deleted                                               Boolean?                    @default(false)
+  push_enabled                                             Boolean?                    @default(true)
   deleted_at                                               DateTime?                   @db.Timestamptz(6)
   deletion_reason                                          String?
   updated_at                                               DateTime?                   @default(now()) @db.Timestamptz(6)
@@ -2273,4 +2279,81 @@ model Activity {
   @@index([entity_type, entity_id])
   @@index([created_at])
   @@map("activities")
+}
+
+/// Salon and barbershop service catalogue (haircut, colour, shave, ...).
+model appointment_services {
+  id               String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  business_id      String         @db.Uuid
+  name             String
+  description      String         @default("")
+  price            Decimal        @default(0) @db.Decimal(12, 2)
+  duration_minutes Int            @default(60)
+  category         String         @default("general")
+  image_url        String?
+  is_active        Boolean        @default(true)
+  created_at       DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime       @default(now()) @db.Timestamptz(6)
+  businesses       businesses     @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  appointments     appointments[]
+
+  legacy_firestore_id String?
+
+  @@index([business_id], map: "idx_appointment_services_business")
+  @@unique([business_id, legacy_firestore_id], map: "idx_appointment_services_legacy_firestore_id", where: raw("(legacy_firestore_id IS NOT NULL)"))
+}
+
+/// Stylists and barbers.
+model appointment_staff {
+  id                    String         @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  business_id           String         @db.Uuid
+  name                  String
+  email                 String?
+  phone                 String?
+  specialization        String         @default("stylist")
+  service_ids           Json           @default("[]")
+  commission_percentage Decimal        @default(0) @db.Decimal(5, 2)
+  rating                Decimal        @default(0) @db.Decimal(3, 2)
+  is_active             Boolean        @default(true)
+  created_at            DateTime       @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime       @default(now()) @db.Timestamptz(6)
+  businesses            businesses     @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  appointments          appointments[]
+
+  legacy_firestore_id String?
+
+  @@index([business_id], map: "idx_appointment_staff_business")
+  @@unique([business_id, legacy_firestore_id], map: "idx_appointment_staff_legacy_firestore_id", where: raw("(legacy_firestore_id IS NOT NULL)"))
+}
+
+model appointments {
+  id               String                @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  business_id      String                @db.Uuid
+  client_name      String
+  client_phone     String                @default("")
+  client_email     String                @default("")
+  service_id       String?               @db.Uuid
+  service_name     String                @default("")
+  service_price    Decimal               @default(0) @db.Decimal(12, 2)
+  staff_id         String?               @db.Uuid
+  staff_name       String                @default("")
+  appointment_time DateTime              @db.Timestamptz(6)
+  duration_minutes Int                   @default(60)
+  status           String                @default("pending")
+  notes            String?
+  amount_paid      Decimal?              @db.Decimal(12, 2)
+  payment_method   String?
+  tip_amount       Decimal?              @db.Decimal(12, 2)
+  created_by       String?               @db.Uuid
+  created_at       DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime              @default(now()) @db.Timestamptz(6)
+  businesses       businesses            @relation(fields: [business_id], references: [id], onDelete: Cascade)
+  service          appointment_services? @relation(fields: [service_id], references: [id], onDelete: SetNull)
+  staff            appointment_staff?    @relation(fields: [staff_id], references: [id], onDelete: SetNull)
+
+  legacy_firestore_id String?
+
+  @@index([business_id, appointment_time], map: "idx_appointments_business_time")
+  @@unique([business_id, legacy_firestore_id], map: "idx_appointments_legacy_firestore_id", where: raw("(legacy_firestore_id IS NOT NULL)"))
+  @@index([staff_id, appointment_time], map: "idx_appointments_staff_time")
 }

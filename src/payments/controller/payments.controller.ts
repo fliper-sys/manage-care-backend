@@ -1,4 +1,3 @@
-
 import {
   Body,
   Controller,
@@ -24,9 +23,7 @@ interface AuthenticatedRequest extends Request {
 
 @Controller('payments')
 export class PaymentController {
-  constructor(
-    private readonly paymentService: PaymentService,
-  ) {}
+  constructor(private readonly paymentService: PaymentService) {}
 
   @Post('kora/initialize')
   @HttpCode(HttpStatus.OK)
@@ -47,9 +44,7 @@ export class PaymentController {
 
   @Post('kora/verify')
   @HttpCode(HttpStatus.OK)
-  async verify(
-    @Body() dto: VerifyKoraPaymentDto,
-  ) {
+  async verify(@Body() dto: VerifyKoraPaymentDto) {
     return this.paymentService.verify(dto);
   }
 }
