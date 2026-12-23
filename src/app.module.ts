@@ -1,3 +1,4 @@
+import { BusinessDocumentsModule } from './business-documents/business-documents.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
@@ -43,6 +44,7 @@ import { BusinessesModule } from './businesses/businesses.module';
     AuthModule,
     BusinessesModule,
     NotificationsModule,
+    BusinessDocumentsModule,
     AppointmentsModule,
     InventoryModule,
     StoresModule,
