@@ -1,60 +1,98 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Patch,
-  Post,
-  UseGuards,
-} from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import type { Request } from 'express';
 import { AuthService } from '../service/auth.service';
-import { CreateAuthDto, LoginAuthDto } from '../dto/create-auth.dto';
-import { UpdateAuthDto } from '../dto/update-auth.dto';
-import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { PasswordResetService } from '../service/password-reset.service';
+import {
+  ChangePasswordDto,
+  ConfirmPasswordResetDto,
+  CreateAuthDto,
+  LoginAuthDto,
+  LogoutDto,
+  RefreshTokenDto,
+  RequestPasswordResetDto,
+} from '../dto/create-auth.dto';
+import { Public } from '../decorators/public.decorator';
+import { AuthTokenPayload } from '../interfaces/auth-token-payload.interface';
+
+type AuthenticatedRequest = Request & { user: AuthTokenPayload };
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly passwordResetService: PasswordResetService,
+  ) {}
 
+  @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('signup')
   signup(@Body() createAuthDto: CreateAuthDto) {
     return this.authService.register(createAuthDto);
   }
 
+  @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('register')
   register(@Body() createAuthDto: CreateAuthDto) {
     return this.authService.register(createAuthDto);
   }
 
+  @Public()
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @Post('login')
   login(@Body() loginAuthDto: LoginAuthDto) {
     return this.authService.login(loginAuthDto);
   }
 
+  // The refresh token itself is the credential, so no bearer token is needed.
+  @Public()
+  @Post('refresh')
+  refresh(@Body() refreshTokenDto: RefreshTokenDto) {
+    return this.authService.refresh(refreshTokenDto);
+  }
+
+  // Protected by the global JwtAuthGuard.
+  @Get('me')
+  me(@Req() req: AuthenticatedRequest) {
+    return this.authService.me(req.user.id);
+  }
+
+  // Protected by the global JwtAuthGuard.
   @Post('logout')
-  @UseGuards(JwtAuthGuard)
-  logout() {
-    return this.authService.logout();
+  logout(@Req() req: AuthenticatedRequest, @Body() logoutDto: LogoutDto) {
+    return this.authService.logout(req.user.id, logoutDto.refresh_token);
   }
 
-  @Get()
-  findAll() {
-    return this.authService.findAll();
+  @Public()
+  @HttpCode(200)
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @Post('password-reset/request')
+  requestPasswordReset(@Body() dto: RequestPasswordResetDto) {
+    return this.passwordResetService.request(dto.email);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.authService.findOne(+id);
+  @Public()
+  @HttpCode(200)
+  @Throttle({ default: { ttl: 60_000, limit: 10 } })
+  @Post('password-reset/confirm')
+  async confirmPasswordReset(@Body() dto: ConfirmPasswordResetDto) {
+    await this.passwordResetService.confirm(dto.token, dto.new_password);
+    return { message: 'Password updated. Please sign in.' };
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateAuthDto: UpdateAuthDto) {
-    return this.authService.update(+id, updateAuthDto);
-  }
-
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.authService.remove(+id);
+  // Protected by the global JwtAuthGuard.
+  @HttpCode(200)
+  @Post('change-password')
+  async changePassword(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: ChangePasswordDto,
+  ) {
+    await this.passwordResetService.changePassword(
+      req.user.id,
+      dto.current_password,
+      dto.new_password,
+    );
+    return { message: 'Password updated. Please sign in again.' };
   }
 }

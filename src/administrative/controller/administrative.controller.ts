@@ -9,11 +9,15 @@ import {
   Put,
   Query,
   Req,
+  UseGuards,
 } from '@nestjs/common';
+
+import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 
 import { AdministrativeService } from '../service/administrative.service';
 
 @Controller('administrative')
+@UseGuards(BusinessMembershipGuard)
 export class AdministrativeController {
   constructor(
     private readonly administrativeService: AdministrativeService,

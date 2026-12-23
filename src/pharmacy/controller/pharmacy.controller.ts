@@ -6,11 +6,14 @@ import {
   Param,
   Post,
   Put,
+  UseGuards,
 } from '@nestjs/common';
 
+import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 import { PharmacyService } from '../service/pharmacy.service';
 
 @Controller('pharmacy')
+@UseGuards(BusinessMembershipGuard)
 export class PharmacyController {
   constructor(
     private readonly pharmacyService: PharmacyService,

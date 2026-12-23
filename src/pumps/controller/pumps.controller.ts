@@ -30,7 +30,7 @@ import { CashTotalsAdminGuard } from 'src/auth/guards/cash-totals-admin.guard';
 import { BusinessReadAccessGuard } from 'src/auth/guards/business-read-access.guard';
 import { BusinessOwnerGuard } from 'src/auth/guards/business-owner.guard';
 
-@Controller()
+@Controller('pumps')
 @UseGuards(BusinessReadAccessGuard)
 export class PumpsController {
   constructor(private readonly pumpsService: PumpsService) {}

@@ -23,7 +23,7 @@ import { BusinessPermissionGuard } from '../../auth/guards/business-permission.g
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
 import { RequireBusinessPermission } from '../../auth/decorators/require-business-permission.decorator';
 
-@Controller('drinks')
+@Controller('drink')
 @UseGuards(JwtAuthGuard, BusinessMembershipGuard)
 export class DrinkController {
   constructor(

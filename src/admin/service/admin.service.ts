@@ -108,7 +108,7 @@ export class AdminService {
       process.env.PLATFORM_ADMIN_EMAILS ||
       process.env.PLATFORM_ADMIN_EMAIL;
 
-    const allowedEmails = (configured || 'MCadmin@mc.c')
+    const allowedEmails = (configured || '')
       .split(',')
       .map(email => email.trim().toLowerCase())
       .filter(Boolean);

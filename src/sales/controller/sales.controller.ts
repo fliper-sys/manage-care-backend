@@ -10,7 +10,10 @@ import {
   Req,
   Res,
   HttpStatus,
+  UseGuards,
 } from '@nestjs/common';
+
+import { BusinessMembershipGuard } from '../../auth/guards/business-membership.guard';
 
 import type { Response } from 'express';
 
@@ -25,6 +28,7 @@ import {
 } from '../dto/create-sale.dto';
 
 @Controller('sales')
+@UseGuards(BusinessMembershipGuard)
 export class SalesController {
   constructor(
     private readonly salesService: SalesService,
