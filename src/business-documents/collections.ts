@@ -45,6 +45,8 @@ export const ALLOWED_COLLECTIONS = new Set<string>([
   'agri_suppliers',
   'agri_feed_usage',
   'agri_orders',
+  'drink_brewing_logs',
+  'wholesale_orders',
   // auto repair
   'auto_serviceOrders',
   'auto_jobCards',

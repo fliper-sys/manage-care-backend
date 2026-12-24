@@ -75,6 +75,10 @@ function sourceFor(fid, name) {
   };
   if (renamed[name])
     return fs.collection('businesses').doc(fid).collection(renamed[name]);
+  if (name === 'drink_brewing_logs')
+    return fs.collection('brewingLogs').where('businessId', '==', fid);
+  if (name === 'wholesale_orders')
+    return fs.collection('wholesaleOrders').where('businessId', '==', fid);
   if (name === 'agri_orders')
     return fs.collection('orders').where('businessId', '==', fid);
   if (name.startsWith('auto_'))
