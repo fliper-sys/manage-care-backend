@@ -68,6 +68,15 @@ function sourceFor(fid, name) {
     return fs.collection('businesses').doc(fid).collection('inventory');
   if (name === 'wholesale_sales')
     return fs.collection('businesses').doc(fid).collection('sales');
+  const renamed = {
+    salon_sales: 'sales', salon_inventory: 'inventory', barber_sales: 'sales',
+    agri_inventory: 'inventory', agri_market_prices: 'market_prices',
+    agri_suppliers: 'suppliers', agri_feed_usage: 'feed_usage',
+  };
+  if (renamed[name])
+    return fs.collection('businesses').doc(fid).collection(renamed[name]);
+  if (name === 'agri_orders')
+    return fs.collection('orders').where('businessId', '==', fid);
   if (name.startsWith('auto_'))
     return fs.collection(name.slice(5)).where('businessId', '==', fid);
   return fs.collection('businesses').doc(fid).collection(name);

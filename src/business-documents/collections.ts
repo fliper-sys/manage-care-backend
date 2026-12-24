@@ -36,6 +36,15 @@ export const ALLOWED_COLLECTIONS = new Set<string>([
   'wholesale_sales',
   'stockTransfers',
   'warehouses',
+  // salon, barbershop and agriculture (renamed from plain Firestore names)
+  'salon_sales',
+  'salon_inventory',
+  'barber_sales',
+  'agri_inventory',
+  'agri_market_prices',
+  'agri_suppliers',
+  'agri_feed_usage',
+  'agri_orders',
   // auto repair
   'auto_serviceOrders',
   'auto_jobCards',
