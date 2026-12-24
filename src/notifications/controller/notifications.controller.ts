@@ -14,6 +14,7 @@ import {
 import type { Request } from 'express';
 import { NotificationsService } from '../service/notifications.service';
 import {
+  PushPreferencesDto,
   RegisterDeviceDto,
   SendNotificationDto,
 } from '../dto/notifications.dto';
@@ -32,6 +33,11 @@ export class PushController {
   @Delete('device/:deviceId')
   unregister(@Req() req: AuthedRequest, @Param('deviceId') deviceId: string) {
     return this.service.unregisterDevice(req.user.id, deviceId);
+  }
+
+  @Put('preferences')
+  preferences(@Req() req: AuthedRequest, @Body() dto: PushPreferencesDto) {
+    return this.service.setPushEnabled(req.user.id, dto.push_enabled);
   }
 
   @Post('send')

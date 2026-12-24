@@ -36,6 +36,7 @@ describe('NotificationsService', () => {
         count: jest.fn(),
         findUnique: jest.fn(),
       },
+      profiles: { update: jest.fn().mockResolvedValue({}) },
       business_members: { findFirst: jest.fn() },
       businesses: { findFirst: jest.fn() },
     };
@@ -53,6 +54,15 @@ describe('NotificationsService', () => {
       'me',
     );
     expect(res.notification.id).toBe(7);
+  });
+
+  it('turns push off for the caller only', async () => {
+    const out = await service.setPushEnabled('u1', false);
+    expect(prisma.profiles.update).toHaveBeenCalledWith({
+      where: { id: 'u1' },
+      data: { push_enabled: false },
+    });
+    expect(out).toEqual({ push_enabled: false });
   });
 
   it('rejects a sender who is not in the business', async () => {

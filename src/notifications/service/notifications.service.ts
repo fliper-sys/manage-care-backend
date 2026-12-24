@@ -25,6 +25,15 @@ export class NotificationsService {
 
   // ── Devices ────────────────────────────────────────────
 
+  /** Turns push delivery on or off for the caller's account. */
+  async setPushEnabled(userId: string, enabled: boolean) {
+    await this.prisma.profiles.update({
+      where: { id: userId },
+      data: { push_enabled: enabled },
+    });
+    return { push_enabled: enabled };
+  }
+
   /** Registered for the caller only; a client-supplied user id is ignored. */
   async registerDevice(userId: string, dto: RegisterDeviceDto) {
     try {
