@@ -32,8 +32,18 @@ export const ALLOWED_COLLECTIONS = new Set<string>([
   'real_estate_inventory',
   // wholesale
   'purchaseOrders',
+  'wholesale_inventory',
+  'wholesale_sales',
   'stockTransfers',
   'warehouses',
+  // auto repair
+  'auto_serviceOrders',
+  'auto_jobCards',
+  'auto_vehicles',
+  'auto_invoices',
+  'auto_bookings',
+  'auto_parts',
+  'auto_services',
   // agriculture
   'agri_farms',
   'agri_inputs',
