@@ -148,4 +148,31 @@ describe('BusinessesService', () => {
       );
     });
   });
+
+  describe('lookupByOwner', () => {
+    it('finds by email without case sensitivity and returns only safe fields', async () => {
+      prisma.businesses.findMany.mockResolvedValue([{ id: 'b1', name: 'Shop', business_type: 'retail' }]);
+      const out = await service.lookupByOwner(' Owner@Example.com ');
+      const arg = prisma.businesses.findMany.mock.calls[0][0];
+      expect(arg.where.profiles_businesses_owner_idToprofiles).toEqual({
+        email: { equals: 'Owner@Example.com', mode: 'insensitive' },
+      });
+      expect(arg.select).toEqual({ id: true, name: true, business_type: true });
+      expect(out.data).toHaveLength(1);
+    });
+
+    it('finds by account id', async () => {
+      prisma.businesses.findMany.mockResolvedValue([]);
+      await service.lookupByOwner('0b1c2d3e-0000-4000-8000-000000000001');
+      expect(
+        prisma.businesses.findMany.mock.calls[0][0].where.profiles_businesses_owner_idToprofiles,
+      ).toEqual({ id: '0b1c2d3e-0000-4000-8000-000000000001' });
+    });
+
+    it('does not query for input that is neither an email nor an id', async () => {
+      const out = await service.lookupByOwner('some business name');
+      expect(prisma.businesses.findMany).not.toHaveBeenCalled();
+      expect(out.data).toEqual([]);
+    });
+  });
 });

@@ -21,6 +21,29 @@ export class BusinessesService {
     });
   }
 
+  async lookupByOwner(owner: string) {
+    const input = owner.trim();
+    const isEmail = input.includes('@');
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      input,
+    );
+    if (!isEmail && !isUuid) return { data: [] };
+
+    const rows = await this.prisma.businesses.findMany({
+      where: {
+        is_active: true,
+        is_deleted: false,
+        profiles_businesses_owner_idToprofiles: isEmail
+          ? { email: { equals: input, mode: 'insensitive' } }
+          : { id: input },
+      },
+      select: { id: true, name: true, business_type: true },
+      orderBy: { created_at: 'desc' },
+      take: 20,
+    });
+    return { data: rows };
+  }
+
   async findOne(businessId: string) {
     const business = await this.prisma.businesses.findFirst({
       where: { id: businessId, is_active: true, is_deleted: false },
