@@ -3,6 +3,8 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
+  Matches,
+  MaxLength,
   MinLength,
 } from 'class-validator';
 
@@ -76,4 +78,26 @@ export class ChangePasswordDto {
   @IsString()
   @MinLength(8)
   new_password!: string;
+}
+
+export class UpdateProfileDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  full_name?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(32)
+  phone_number?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(2048)
+  photo_url?: string;
+
+  // Same 4-8 digit PIN the app already uses for sensitive actions.
+  @IsOptional()
+  @Matches(/^\d{4,8}$/, { message: 'pin must be 4 to 8 digits' })
+  pin?: string;
 }

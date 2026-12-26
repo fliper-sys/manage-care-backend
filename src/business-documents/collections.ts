@@ -47,6 +47,7 @@ export const ALLOWED_COLLECTIONS = new Set<string>([
   'agri_orders',
   'drink_brewing_logs',
   'customer_extras',
+  'sales_invoices',
   'wholesale_orders',
   // collections used by the per-vertical business-logic services
   'agriculture_crops',

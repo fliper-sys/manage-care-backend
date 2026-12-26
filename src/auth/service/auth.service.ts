@@ -1,5 +1,6 @@
 import { randomBytes } from 'crypto';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -138,6 +139,22 @@ export class AuthService {
   }
 
   /** The signed-in account's own details, whatever kind of account it is. */
+  /** Lets a signed-in user edit their own name, phone, photo and PIN. */
+  async updateProfile(
+    userId: string,
+    dto: { full_name?: string; phone_number?: string; photo_url?: string; pin?: string },
+  ) {
+    const data: Record<string, string> = {};
+    for (const key of ['full_name', 'phone_number', 'photo_url', 'pin'] as const) {
+      if (dto[key] !== undefined) data[key] = dto[key];
+    }
+    if (Object.keys(data).length === 0) {
+      throw new BadRequestException('Nothing to update');
+    }
+    await this.prismaService.profiles.update({ where: { id: userId }, data });
+    return this.me(userId);
+  }
+
   async me(userId: string) {
     const profile = await this.prismaService.profiles.findUnique({
       where: { id: userId },

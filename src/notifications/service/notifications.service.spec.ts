@@ -27,6 +27,7 @@ describe('NotificationsService', () => {
         findUnique: jest.fn(),
         delete: jest.fn(),
         count: jest.fn().mockResolvedValue(1),
+        findMany: jest.fn().mockResolvedValue([{ device_id: 'd1' }]),
       },
       notifications: {
         create: jest.fn().mockResolvedValue({ id: BigInt(7), title: 't' }),
@@ -54,6 +55,15 @@ describe('NotificationsService', () => {
       'me',
     );
     expect(res.notification.id).toBe(7);
+  });
+
+  it('lists only the caller\'s devices without tokens', async () => {
+    const out = await service.listDevices('u1');
+    expect(prisma.device_tokens.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({ where: { user_id: 'u1' } }),
+    );
+    expect(JSON.stringify(prisma.device_tokens.findMany.mock.calls[0][0])).not.toContain('fcm_token');
+    expect(out.data).toEqual([{ device_id: 'd1' }]);
   });
 
   it('turns push off for the caller only', async () => {

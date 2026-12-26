@@ -30,6 +30,11 @@ export class PushController {
     return this.service.registerDevice(req.user.id, dto);
   }
 
+  @Get('devices')
+  devices(@Req() req: AuthedRequest) {
+    return this.service.listDevices(req.user.id);
+  }
+
   @Delete('device/:deviceId')
   unregister(@Req() req: AuthedRequest, @Param('deviceId') deviceId: string) {
     return this.service.unregisterDevice(req.user.id, deviceId);
