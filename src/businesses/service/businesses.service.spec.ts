@@ -18,7 +18,8 @@ describe('BusinessesService', () => {
       profiles: { updateMany: jest.fn() },
     };
     prisma = {
-      businesses: { findMany: jest.fn(), findFirst: jest.fn() },
+      businesses: { findMany: jest.fn(), findFirst: jest.fn(), findUnique: jest.fn() },
+      $queryRaw: jest.fn(),
       business_members: { createMany: jest.fn() },
       workers: { findFirst: jest.fn() },
       $transaction: jest.fn((fn: (t: unknown) => unknown) => fn(tx)),
@@ -173,6 +174,38 @@ describe('BusinessesService', () => {
       const out = await service.lookupByOwner('some business name');
       expect(prisma.businesses.findMany).not.toHaveBeenCalled();
       expect(out.data).toEqual([]);
+    });
+  });
+
+  describe('restrictionState', () => {
+    it('reports a deactivated business as restricted with the care number', async () => {
+      prisma.businesses.findUnique.mockResolvedValue({
+        id: 'b1', name: 'Shop', is_active: false, is_deleted: false,
+        is_restricted: false, restriction_status: 'deactivated',
+        restriction_reason: null, phone: '0800',
+      });
+      prisma.$queryRaw.mockResolvedValue([{ settings: { customerCareWhatsapp: '234' } }]);
+      const out = await service.restrictionState('b1');
+      expect(out.is_restricted).toBe(true);
+      expect(out.restriction_reason).toContain('deactivated');
+      expect(out.customer_care_whatsapp).toBe('234');
+    });
+
+    it('reports a healthy business as not restricted', async () => {
+      prisma.businesses.findUnique.mockResolvedValue({
+        id: 'b1', name: 'Shop', is_active: true, is_deleted: false,
+        is_restricted: false, restriction_status: 'active',
+        restriction_reason: null, phone: null,
+      });
+      prisma.$queryRaw.mockResolvedValue([]);
+      const out = await service.restrictionState('b1');
+      expect(out.is_restricted).toBe(false);
+      expect(out.customer_care_whatsapp).toBe('');
+    });
+
+    it('404s for an unknown business', async () => {
+      prisma.businesses.findUnique.mockResolvedValue(null);
+      await expect(service.restrictionState('x')).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 });

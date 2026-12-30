@@ -42,6 +42,20 @@ export class BusinessesController {
     return this.businessesService.create(req.user.id, dto);
   }
 
+  // GET /api/businesses/restriction/current
+  // Restriction state of the caller's own business, restricted or not.
+  @Get('restriction/current')
+  currentRestriction(@Req() req: AuthenticatedRequest) {
+    return this.businessesService.restrictionForUser(req.user.id);
+  }
+
+  // GET /api/businesses/:businessId/restriction
+  @Get(':businessId/restriction')
+  @UseGuards(BusinessReadAccessGuard)
+  restriction(@Param('businessId') businessId: string) {
+    return this.businessesService.restrictionState(businessId);
+  }
+
   // GET /api/businesses/:businessId
   @Get(':businessId')
   @UseGuards(BusinessReadAccessGuard)
