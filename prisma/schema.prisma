@@ -2413,6 +2413,7 @@ model marketer_referrals {
   approved_at        DateTime? @db.Timestamptz(6)
   created_at         DateTime  @default(now()) @db.Timestamptz(6)
   updated_at         DateTime  @default(now()) @db.Timestamptz(6)
+  legacy_firestore_id String?
 
   @@index([user_id], map: "idx_marketer_referrals_user")
 }

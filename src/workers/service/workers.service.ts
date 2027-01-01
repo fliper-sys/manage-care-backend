@@ -221,6 +221,7 @@ export class WorkersService {
       store_id,
       permissions,
       pin,
+      commission_percentage,
     } = body;
 
     if (!email || !password || !full_name || !role) {
@@ -229,23 +230,81 @@ export class WorkersService {
       });
     }
 
+    const normalizedEmail = String(email).trim().toLowerCase();
+    if (String(password).length < 6) {
+      throw new BadRequestException({
+        error: 'The password must be at least 6 characters',
+      });
+    }
+
+    // One login per email: an existing account (an owner's profile, or a
+    // worker of any business) must not be taken over by creating a worker.
+    const [existingProfile, existingWorker] = await Promise.all([
+      this.db.profiles.findFirst({
+        where: { email: { equals: normalizedEmail, mode: 'insensitive' } },
+        select: { id: true },
+      }),
+      this.db.workers.findFirst({
+        where: { email: { equals: normalizedEmail, mode: 'insensitive' } },
+        select: { id: true },
+      }),
+    ]);
+    if (existingProfile || existingWorker) {
+      throw new ConflictException({
+        error: 'An account with this email already exists',
+      });
+    }
+
     await this.checkWorkerQuota(businessId);
 
     const passwordHash = await bcrypt.hash(password, 10);
+    const resolvedPermissions = permissions || {};
 
-    const worker = await this.db.workers.create({
-      data: {
-        email: email.trim().toLowerCase(),
-        full_name,
-        phone: phone || null,
-        role,
-        business_id: businessId,
-        store_id: store_id || null,
-        permissions: permissions || {},
-        pin: pin || null,
-        password_hash: passwordHash,
+    const worker = await this.db.$transaction(
+      async (tx: any) => {
+        const created = await tx.workers.create({
+          data: {
+            email: normalizedEmail,
+            full_name,
+            phone: phone || null,
+            role,
+            business_id: businessId,
+            store_id: store_id || null,
+            permissions: resolvedPermissions,
+            pin: pin || null,
+            commission_percentage: commission_percentage ?? 0,
+            password_hash: passwordHash,
+          },
+        });
+
+        // The worker's id is also the id of their login profile and of their
+        // membership, so sign-in and access checks find them.
+        await tx.profiles.create({
+          data: {
+            id: created.id,
+            email: normalizedEmail,
+            full_name,
+            phone_number: phone || null,
+            password_hash: passwordHash,
+            pin: pin || null,
+            current_business_id: businessId,
+          },
+        });
+        await tx.business_members.create({
+          data: {
+            user_id: created.id,
+            business_id: businessId,
+            role,
+            is_owner: false,
+            is_active: true,
+            permissions: resolvedPermissions,
+            store_id: store_id || null,
+          },
+        });
+        return created;
       },
-    });
+      { maxWait: 10000, timeout: 20000 },
+    );
 
     return this.removePasswordHash(worker);
   }
@@ -496,6 +555,21 @@ export class WorkersService {
             updated_at: new Date(),
           },
         });
+
+        // "Delete completely": once the person has no other active access and
+        // owns no business, their login stops working too.
+        const [otherAccess, owned] = await Promise.all([
+          tx.business_members.count({
+            where: { user_id: id, is_active: true },
+          }),
+          tx.businesses.count({ where: { owner_id: id } }),
+        ]);
+        if (otherAccess === 0 && owned === 0) {
+          await tx.profiles.updateMany({
+            where: { id },
+            data: { is_active: false, updated_at: new Date() },
+          });
+        }
       },
       {
         maxWait: 10000,
