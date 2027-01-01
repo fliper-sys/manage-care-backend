@@ -3,6 +3,7 @@ import { PlatformDocumentsModule } from './platform-documents/platform-documents
 import { ScheduleModule } from '@nestjs/schedule';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
+import { MarketersModule } from './marketers/marketers.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { HealthModule } from './health/health.module';
 import { ConfigModule } from '@nestjs/config';
@@ -38,6 +39,7 @@ import { BusinessesModule } from './businesses/businesses.module';
 
 @Module({
   imports: [
+    MarketersModule,
     ConfigModule.forRoot({ isGlobal: true }),
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }]),
     ScheduleModule.forRoot(),

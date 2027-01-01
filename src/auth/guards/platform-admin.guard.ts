@@ -9,6 +9,10 @@ import {
 export class PlatformAdminGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const request = context.switchToHttp().getRequest();
+    // Marketer tokens are never admin tokens, whatever their email says.
+    if (request.user?.role === 'marketer') {
+      throw new ForbiddenException('Platform admin access required');
+    }
     const email = String(request.user?.email || '').toLowerCase();
 
     // No fallback address: registration is open, so a hardcoded default
