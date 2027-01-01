@@ -2374,3 +2374,17 @@ model business_documents {
   @@id([business_id, collection, id])
   @@index([business_id, collection, created_at(sort: Desc)], map: "idx_business_documents_list")
 }
+
+/// Schemaless platform-level records that replace top-level Firestore
+/// collections (installation requests, batch operations). Owned by their creator.
+model platform_documents {
+  collection String   @db.VarChar(64)
+  id         String   @db.VarChar(128)
+  owner_id   String?  @db.Uuid
+  data       Json     @default("{}")
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+
+  @@id([collection, id], map: "platform_documents_pkey")
+  @@index([collection, owner_id, created_at(sort: Desc)], map: "idx_platform_documents_owner")
+}
