@@ -104,3 +104,9 @@ export class VerifyKoraPaymentDto {
   @IsString()
   reference!: string;
 }
+
+
+export class VerifyFlutterwaveDto {
+  @IsString()
+  transactionId!: string;
+}

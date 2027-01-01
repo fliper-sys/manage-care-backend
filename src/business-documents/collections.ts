@@ -4,6 +4,8 @@
  * barbers, stylists, distributors, pump uploads) is deliberately not here.
  */
 export const ALLOWED_COLLECTIONS = new Set<string>([
+  // payment attempts logged by the app's Flutterwave checkout
+  'payment_attempts',
   // gym
   'gym_members',
   'gym_classes',
