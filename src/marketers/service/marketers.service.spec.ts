@@ -31,6 +31,7 @@ describe('MarketersService', () => {
     expect(res.accessToken).toBe('tok');
     expect(jwt.signAsync).toHaveBeenCalledWith(
       expect.objectContaining({ role: 'marketer', email: 'm@x.com' }),
+      { expiresIn: '12h' },
     );
     // upgrade write + last_login write
     expect(prisma.$executeRaw).toHaveBeenCalledTimes(2);

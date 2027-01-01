@@ -147,11 +147,10 @@ export class MarketersService {
     }
     await this.prisma.$executeRaw`
       UPDATE app_marketers SET last_login_at = now() WHERE id = ${row.id}::uuid`;
-    const token = await this.jwt.signAsync({
-      id: row.id,
-      email: row.email,
-      role: 'marketer',
-    });
+    const token = await this.jwt.signAsync(
+      { id: row.id, email: row.email, role: 'marketer' },
+      { expiresIn: '12h' },
+    );
     return { accessToken: token, marketer: await this.get(row.id) };
   }
 
@@ -554,10 +553,10 @@ export class MarketersService {
       const biz = await tx.$queryRaw<Row[]>`
         INSERT INTO businesses
           (name, business_type, owner_id, owner_name, address, phone, referral_email,
-           subscription_status, settings)
+           subscription_status, business_class, settings)
         VALUES (${dto.businessName.trim()}, ${dto.businessType.trim()}, ${dto.userId}::uuid,
                 ${user.full_name}, ${dto.address ?? null}, ${phone}, ${marketer.email},
-                'pending', ${settings}::jsonb)
+                'pending', ${dto.businessClass ?? 'tier1'}, ${settings}::jsonb)
         RETURNING id::text AS id`;
       const businessId = biz[0].id;
       await tx.$executeRaw`

@@ -89,5 +89,6 @@ export class RegisterReferredBusinessDto {
   @IsString() @MinLength(1) @MaxLength(100) businessType!: string;
   @IsOptional() @IsString() address?: string;
   @IsOptional() @IsString() phone?: string;
+  @IsOptional() @IsString() @MaxLength(50) businessClass?: string;
   @IsOptional() settings?: Record<string, unknown>;
 }
