@@ -1,4 +1,5 @@
 import {
+  IsBoolean,
   IsIn,
   IsObject,
   IsOptional,
@@ -63,4 +64,9 @@ export class SendNotificationDto {
   @IsOptional()
   @IsObject()
   data?: Record<string, unknown>;
+}
+
+export class PushPreferencesDto {
+  @IsBoolean()
+  push_enabled!: boolean;
 }

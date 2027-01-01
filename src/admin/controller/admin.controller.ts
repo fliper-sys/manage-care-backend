@@ -4,6 +4,7 @@ import {
   Post,
   Patch,
   Put,
+  Delete,
   Body,
   Param,
   Query,
@@ -282,6 +283,32 @@ export class AdminController {
       dto,
       req.app.get('io'),
     );
+  }
+
+  @Get('notifications')
+  listNotifications(@Query('unread') unread?: string) {
+    return this.adminService.listAdminNotifications(unread === 'true');
+  }
+
+  @Post('notifications/read-all')
+  @HttpCode(HttpStatus.OK)
+  markAllNotificationsRead() {
+    return this.adminService.markAllAdminNotificationsRead();
+  }
+
+  @Delete('notifications/read')
+  deleteReadNotifications() {
+    return this.adminService.deleteReadAdminNotifications();
+  }
+
+  @Patch('notifications/:id/read')
+  markNotificationRead(@Param('id') id: string) {
+    return this.adminService.markAdminNotificationRead(id);
+  }
+
+  @Delete('notifications/:id')
+  deleteNotification(@Param('id') id: string) {
+    return this.adminService.deleteAdminNotification(id);
   }
 
   // ─── Admin email logs ──────────────────────────────

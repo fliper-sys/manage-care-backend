@@ -406,6 +406,46 @@ export class AdminService {
     return business;
   }
 
+  // ─── Admin notification feed ──────────────────────────
+
+  listAdminNotifications(unreadOnly: boolean) {
+    return this.query(
+      `SELECT id, type, title, message, data, is_read, created_at
+         FROM admin_notifications
+        ${unreadOnly ? 'WHERE is_read IS NOT TRUE' : ''}
+        ORDER BY created_at DESC
+        LIMIT 200`,
+    );
+  }
+
+  async markAdminNotificationRead(id: string) {
+    await this.execute(
+      `UPDATE admin_notifications SET is_read = true WHERE id = $1::uuid`,
+      id,
+    );
+    return { success: true };
+  }
+
+  async markAllAdminNotificationsRead() {
+    await this.execute(
+      `UPDATE admin_notifications SET is_read = true WHERE is_read IS NOT TRUE`,
+    );
+    return { success: true };
+  }
+
+  async deleteAdminNotification(id: string) {
+    await this.execute(
+      `DELETE FROM admin_notifications WHERE id = $1::uuid`,
+      id,
+    );
+    return { success: true };
+  }
+
+  async deleteReadAdminNotifications() {
+    await this.execute(`DELETE FROM admin_notifications WHERE is_read = true`);
+    return { success: true };
+  }
+
   async deleteBusiness(id: string, adminId: string, reason?: string) {
     const deadline = new Date(Date.now() + RECOVERY_WINDOW_MS);
 

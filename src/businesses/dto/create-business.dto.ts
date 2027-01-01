@@ -46,3 +46,11 @@ export class CreateBusinessDto {
   @MaxLength(2000)
   logo_url?: string;
 }
+
+export class LookupOwnerDto {
+  // An owner's email address or account id.
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(254)
+  owner!: string;
+}

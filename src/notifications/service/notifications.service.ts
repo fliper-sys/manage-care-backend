@@ -25,6 +25,31 @@ export class NotificationsService {
 
   // ── Devices ────────────────────────────────────────────
 
+  /** The caller's registered devices. The push token itself is never returned. */
+  async listDevices(userId: string) {
+    const rows = await this.prisma.device_tokens.findMany({
+      where: { user_id: userId },
+      orderBy: { last_seen: 'desc' },
+      select: {
+        device_id: true,
+        platform: true,
+        device_name: true,
+        last_seen: true,
+        created_at: true,
+      },
+    });
+    return { data: rows };
+  }
+
+  /** Turns push delivery on or off for the caller's account. */
+  async setPushEnabled(userId: string, enabled: boolean) {
+    await this.prisma.profiles.update({
+      where: { id: userId },
+      data: { push_enabled: enabled },
+    });
+    return { push_enabled: enabled };
+  }
+
   /** Registered for the caller only; a client-supplied user id is ignored. */
   async registerDevice(userId: string, dto: RegisterDeviceDto) {
     try {

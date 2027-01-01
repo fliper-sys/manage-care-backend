@@ -21,6 +21,99 @@ export class BusinessesService {
     });
   }
 
+  /**
+   * Restriction state of one business. Unlike findOne this also answers for
+   * restricted, deactivated or deleted businesses, which is the whole point.
+   */
+  async restrictionState(businessId: string) {
+    const b = await this.prisma.businesses.findUnique({
+      where: { id: businessId },
+      select: {
+        id: true,
+        name: true,
+        is_active: true,
+        is_deleted: true,
+        is_restricted: true,
+        restriction_status: true,
+        restriction_reason: true,
+        phone: true,
+      },
+    });
+    if (!b) throw new NotFoundException('Business not found');
+    const rows = await this.prisma.$queryRaw<{ settings: any }[]>`
+      SELECT settings FROM admin_settings WHERE id = 'admin_settings' LIMIT 1`;
+    const s = rows[0]?.settings ?? {};
+    const status = (b.restriction_status ?? '').toLowerCase();
+    const restricted =
+      b.is_restricted === true ||
+      b.is_deleted === true ||
+      b.is_active === false ||
+      ['deleted', 'inactive', 'deactivated', 'restricted', 'suspended', 'blocked'].includes(
+        status,
+      );
+    let reason = b.restriction_reason ?? '';
+    if (!reason) {
+      if (b.is_deleted) {
+        reason =
+          'This business was deleted by admin and can only be restored by support.';
+      } else if (b.is_active === false || status === 'deactivated') {
+        reason =
+          'This business is currently deactivated. Contact customer care for support.';
+      }
+    }
+    return {
+      business_id: b.id,
+      business_name: b.name || b.id,
+      is_restricted: restricted,
+      restriction_reason: reason,
+      customer_care_whatsapp:
+        s.customerCareWhatsapp ??
+        s.supportWhatsapp ??
+        s.customerCarePhone ??
+        b.phone ??
+        '',
+    };
+  }
+
+  /** Restriction state of the user's own business, owned first. */
+  async restrictionForUser(userId: string) {
+    const b = await this.prisma.businesses.findFirst({
+      where: {
+        OR: [
+          { owner_id: userId },
+          { business_members: { some: { user_id: userId, is_active: true } } },
+        ],
+      },
+      orderBy: { created_at: 'desc' },
+      select: { id: true },
+    });
+    if (!b) return null;
+    return this.restrictionState(b.id);
+  }
+
+  async lookupByOwner(owner: string) {
+    const input = owner.trim();
+    const isEmail = input.includes('@');
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+      input,
+    );
+    if (!isEmail && !isUuid) return { data: [] };
+
+    const rows = await this.prisma.businesses.findMany({
+      where: {
+        is_active: true,
+        is_deleted: false,
+        profiles_businesses_owner_idToprofiles: isEmail
+          ? { email: { equals: input, mode: 'insensitive' } }
+          : { id: input },
+      },
+      select: { id: true, name: true, business_type: true },
+      orderBy: { created_at: 'desc' },
+      take: 20,
+    });
+    return { data: rows };
+  }
+
   async findOne(businessId: string) {
     const business = await this.prisma.businesses.findFirst({
       where: { id: businessId, is_active: true, is_deleted: false },

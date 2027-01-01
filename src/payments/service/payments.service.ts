@@ -285,6 +285,49 @@ export class PaymentService {
     return created;
   }
 
+  /** Public key the app needs to open the Flutterwave checkout. */
+  flutterwaveConfig() {
+    const publicKey = process.env.FLUTTERWAVE_PUBLIC_KEY || '';
+    return { publicKey: publicKey || null };
+  }
+
+  /** Checks a Flutterwave transaction with the secret key, which stays here. */
+  async verifyFlutterwave(transactionId: string) {
+    const secret = process.env.FLUTTERWAVE_SECRET_KEY;
+    if (!secret) {
+      throw new ServiceUnavailableException({
+        error: 'Flutterwave is not configured',
+      });
+    }
+    if (!/^[A-Za-z0-9_-]{1,64}$/.test(transactionId)) {
+      throw new BadRequestException('Invalid transaction id');
+    }
+    let response: Response;
+    try {
+      response = await fetch(
+        `https://api.flutterwave.com/v3/transactions/${transactionId}/verify`,
+        { headers: { Authorization: `Bearer ${secret}` } },
+      );
+    } catch {
+      throw new BadGatewayException({
+        error: 'Failed to verify Flutterwave payment',
+      });
+    }
+    const payload = await this.parseResponse(response);
+    const chargeStatus = String(payload?.data?.status ?? '').toLowerCase();
+    const verified =
+      response.ok &&
+      payload?.status === 'success' &&
+      ['successful', 'success'].includes(chargeStatus);
+    return {
+      verified,
+      status: chargeStatus || null,
+      amount: payload?.data?.amount ?? null,
+      currency: payload?.data?.currency ?? null,
+      reference: payload?.data?.tx_ref ?? null,
+    };
+  }
+
   async verify(dto: VerifyKoraPaymentDto) {
     const secret = this.getSecret();
     const { reference } = dto;

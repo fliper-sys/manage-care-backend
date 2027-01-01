@@ -18,7 +18,8 @@ describe('BusinessesService', () => {
       profiles: { updateMany: jest.fn() },
     };
     prisma = {
-      businesses: { findMany: jest.fn(), findFirst: jest.fn() },
+      businesses: { findMany: jest.fn(), findFirst: jest.fn(), findUnique: jest.fn() },
+      $queryRaw: jest.fn(),
       business_members: { createMany: jest.fn() },
       workers: { findFirst: jest.fn() },
       $transaction: jest.fn((fn: (t: unknown) => unknown) => fn(tx)),
@@ -146,6 +147,65 @@ describe('BusinessesService', () => {
       await expect(service.resolveSession('nobody')).rejects.toBeInstanceOf(
         NotFoundException,
       );
+    });
+  });
+
+  describe('lookupByOwner', () => {
+    it('finds by email without case sensitivity and returns only safe fields', async () => {
+      prisma.businesses.findMany.mockResolvedValue([{ id: 'b1', name: 'Shop', business_type: 'retail' }]);
+      const out = await service.lookupByOwner(' Owner@Example.com ');
+      const arg = prisma.businesses.findMany.mock.calls[0][0];
+      expect(arg.where.profiles_businesses_owner_idToprofiles).toEqual({
+        email: { equals: 'Owner@Example.com', mode: 'insensitive' },
+      });
+      expect(arg.select).toEqual({ id: true, name: true, business_type: true });
+      expect(out.data).toHaveLength(1);
+    });
+
+    it('finds by account id', async () => {
+      prisma.businesses.findMany.mockResolvedValue([]);
+      await service.lookupByOwner('0b1c2d3e-0000-4000-8000-000000000001');
+      expect(
+        prisma.businesses.findMany.mock.calls[0][0].where.profiles_businesses_owner_idToprofiles,
+      ).toEqual({ id: '0b1c2d3e-0000-4000-8000-000000000001' });
+    });
+
+    it('does not query for input that is neither an email nor an id', async () => {
+      const out = await service.lookupByOwner('some business name');
+      expect(prisma.businesses.findMany).not.toHaveBeenCalled();
+      expect(out.data).toEqual([]);
+    });
+  });
+
+  describe('restrictionState', () => {
+    it('reports a deactivated business as restricted with the care number', async () => {
+      prisma.businesses.findUnique.mockResolvedValue({
+        id: 'b1', name: 'Shop', is_active: false, is_deleted: false,
+        is_restricted: false, restriction_status: 'deactivated',
+        restriction_reason: null, phone: '0800',
+      });
+      prisma.$queryRaw.mockResolvedValue([{ settings: { customerCareWhatsapp: '234' } }]);
+      const out = await service.restrictionState('b1');
+      expect(out.is_restricted).toBe(true);
+      expect(out.restriction_reason).toContain('deactivated');
+      expect(out.customer_care_whatsapp).toBe('234');
+    });
+
+    it('reports a healthy business as not restricted', async () => {
+      prisma.businesses.findUnique.mockResolvedValue({
+        id: 'b1', name: 'Shop', is_active: true, is_deleted: false,
+        is_restricted: false, restriction_status: 'active',
+        restriction_reason: null, phone: null,
+      });
+      prisma.$queryRaw.mockResolvedValue([]);
+      const out = await service.restrictionState('b1');
+      expect(out.is_restricted).toBe(false);
+      expect(out.customer_care_whatsapp).toBe('');
+    });
+
+    it('404s for an unknown business', async () => {
+      prisma.businesses.findUnique.mockResolvedValue(null);
+      await expect(service.restrictionState('x')).rejects.toBeInstanceOf(NotFoundException);
     });
   });
 });

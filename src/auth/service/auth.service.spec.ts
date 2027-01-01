@@ -1,5 +1,9 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '@app/common/database-module/PrismaModule/services/prisma.service';
 import { compare, hash } from 'bcryptjs';
@@ -33,6 +37,7 @@ describe('AuthService', () => {
     findUnique: jest.Mock;
     findFirst: jest.Mock;
     create: jest.Mock;
+    update: jest.Mock;
   };
   let workers: { findMany: jest.Mock; findUnique: jest.Mock };
   let managecareWorkers: { findMany: jest.Mock; findUnique: jest.Mock };
@@ -50,6 +55,7 @@ describe('AuthService', () => {
       findUnique: jest.fn().mockResolvedValue(null),
       findFirst: jest.fn().mockResolvedValue(null),
       create: jest.fn(),
+      update: jest.fn().mockResolvedValue({}),
     };
     workers = {
       findMany: jest.fn().mockResolvedValue([]),
@@ -392,5 +398,23 @@ describe('AuthService', () => {
 
     await expect(service.signAccessToken(user)).resolves.toBe('signed-token');
     expect(signAsync).toHaveBeenCalledWith(user);
+  });
+
+  describe('updateProfile', () => {
+    it('updates only the fields that were sent', async () => {
+      jest.spyOn(service, 'me').mockResolvedValue({ id: 'u1' } as never);
+      await service.updateProfile('u1', { photo_url: 'https://x/y.png' });
+      expect(profiles.update).toHaveBeenCalledWith({
+        where: { id: 'u1' },
+        data: { photo_url: 'https://x/y.png' },
+      });
+    });
+
+    it('rejects an empty update', async () => {
+      await expect(service.updateProfile('u1', {})).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(profiles.update).not.toHaveBeenCalled();
+    });
   });
 });

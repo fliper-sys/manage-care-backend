@@ -36,6 +36,55 @@ export class InventoryAlertsService {
     return 'normal';
   }
 
+  /**
+   * Products and batches that are expired or expire within `days` days.
+   * Items with nothing left in stock are left out.
+   */
+  async findExpiring(businessId: string, days = 30) {
+    const horizon = new Date(Date.now() + days * 24 * 60 * 60 * 1000);
+
+    const [products, batches] = await Promise.all([
+      this.prisma.inventory.findMany({
+        where: {
+          business_id: businessId,
+          is_active: true,
+          quantity: { gt: 0 },
+          expiry_date: { not: null, lte: horizon },
+        },
+        select: {
+          id: true,
+          name: true,
+          category: true,
+          unit: true,
+          quantity: true,
+          store_id: true,
+          expiry_date: true,
+        },
+        orderBy: { expiry_date: 'asc' },
+        take: 500,
+      }),
+      this.prisma.inventory_batches.findMany({
+        where: {
+          business_id: businessId,
+          remaining_quantity: { gt: 0 },
+          expiry_date: { not: null, lte: horizon },
+        },
+        select: {
+          id: true,
+          inventory_id: true,
+          batch_label: true,
+          unit: true,
+          remaining_quantity: true,
+          expiry_date: true,
+        },
+        orderBy: { expiry_date: 'asc' },
+        take: 500,
+      }),
+    ]);
+
+    return { data: { products, batches } };
+  }
+
   async findByBusiness(businessId: string) {
     // Fetch currently active low-stock products.
     const inventory = await this.prisma.inventory.findMany({

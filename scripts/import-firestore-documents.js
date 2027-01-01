@@ -60,6 +60,36 @@ function plain(v) {
   return v;
 }
 
+// Where each collection lived in Firestore. Most are businesses/{id}/{name};
+// wholesale used the plain inventory/sales subcollections, and auto repair used
+// top-level collections filtered by a businessId field.
+function sourceFor(fid, name) {
+  if (name === 'wholesale_inventory')
+    return fs.collection('businesses').doc(fid).collection('inventory');
+  if (name === 'wholesale_sales')
+    return fs.collection('businesses').doc(fid).collection('sales');
+  const renamed = {
+    salon_sales: 'sales', salon_inventory: 'inventory', barber_sales: 'sales',
+    agri_inventory: 'inventory', agri_market_prices: 'market_prices',
+    agri_suppliers: 'suppliers', agri_feed_usage: 'feed_usage',
+  };
+  if (renamed[name])
+    return fs.collection('businesses').doc(fid).collection(renamed[name]);
+  if (name === 'drink_brewing_logs')
+    return fs.collection('brewingLogs').where('businessId', '==', fid);
+  if (name === 'wholesale_orders')
+    return fs.collection('wholesaleOrders').where('businessId', '==', fid);
+  if (name === 'worker_profiles')
+    return fs.collection('workers').where('businessId', '==', fid);
+  if (name === 'attendance_punches' || name === 'attendance_punches_unmatched')
+    return fs.collection(name).where('businessId', '==', fid);
+  if (name === 'agri_orders')
+    return fs.collection('orders').where('businessId', '==', fid);
+  if (name.startsWith('auto_'))
+    return fs.collection(name.slice(5)).where('businessId', '==', fid);
+  return fs.collection('businesses').doc(fid).collection(name);
+}
+
 async function main() {
   const pg = new Client({ connectionString: process.env.DATABASE_URL });
   await pg.connect();
@@ -78,8 +108,7 @@ async function main() {
       for (const name of COLLECTIONS) {
         if (ONLY_COLLECTION && name !== ONLY_COLLECTION) continue;
         for (const fid of fsIds) {
-          const snap = await fs
-            .collection('businesses').doc(fid).collection(name).get();
+          const snap = await sourceFor(fid, name).get();
           for (const d of snap.docs) {
             const data = plain(d.data());
             const res = await pg.query(

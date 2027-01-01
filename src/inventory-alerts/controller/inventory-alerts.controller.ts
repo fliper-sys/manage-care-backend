@@ -5,6 +5,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -25,6 +26,22 @@ export class InventoryAlertsController {
   constructor(
     private readonly inventoryAlertsService: InventoryAlertsService,
   ) {}
+
+  /**
+   * GET /inventory-alerts/:businessId/expiry?days=30
+   * Expired and soon-to-expire products and batches.
+   */
+  @Get(':businessId/expiry')
+  async findExpiring(
+    @Param('businessId', ParseUUIDPipe) businessId: string,
+    @Query('days') days?: string,
+  ) {
+    const parsed = Number.parseInt(days ?? '30', 10);
+    const safeDays = Number.isFinite(parsed)
+      ? Math.min(Math.max(parsed, 0), 365)
+      : 30;
+    return this.inventoryAlertsService.findExpiring(businessId, safeDays);
+  }
 
   /**
    * GET /inventory-alerts/:businessId

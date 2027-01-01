@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Get,
   HttpCode,
   HttpStatus,
   Post,
@@ -12,6 +13,7 @@ import { PaymentService } from '../service/payments.service';
 import {
   CreatePaymentTransactionDto,
   InitializeKoraPaymentDto,
+  VerifyFlutterwaveDto,
   VerifyKoraPaymentDto,
 } from '../dto/create-payment.dto';
 
@@ -40,6 +42,17 @@ export class PaymentController {
     @Req() req: AuthenticatedRequest,
   ) {
     return this.paymentService.createTransaction(dto, req.user?.id);
+  }
+
+  @Get('flutterwave/config')
+  flutterwaveConfig() {
+    return this.paymentService.flutterwaveConfig();
+  }
+
+  @Post('flutterwave/verify')
+  @HttpCode(HttpStatus.OK)
+  verifyFlutterwave(@Body() dto: VerifyFlutterwaveDto) {
+    return this.paymentService.verifyFlutterwave(dto.transactionId);
   }
 
   @Post('kora/verify')

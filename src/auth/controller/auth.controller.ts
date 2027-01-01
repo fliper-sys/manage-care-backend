@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Patch, Post, Req } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { AuthService } from '../service/auth.service';
@@ -10,6 +10,7 @@ import {
   LoginAuthDto,
   LogoutDto,
   RefreshTokenDto,
+  UpdateProfileDto,
   RequestPasswordResetDto,
 } from '../dto/create-auth.dto';
 import { Public } from '../decorators/public.decorator';
@@ -56,6 +57,12 @@ export class AuthController {
   @Get('me')
   me(@Req() req: AuthenticatedRequest) {
     return this.authService.me(req.user.id);
+  }
+
+  // Protected by the global JwtAuthGuard.
+  @Patch('me')
+  updateMe(@Req() req: AuthenticatedRequest, @Body() dto: UpdateProfileDto) {
+    return this.authService.updateProfile(req.user.id, dto);
   }
 
   // Protected by the global JwtAuthGuard.
